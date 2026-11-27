@@ -1,0 +1,1642 @@
+<meta charset="utf-8">
+<title>Bleiakku-Lernwerkstatt</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: ein Kapitel pro Ansicht (max. 72rem), darin Etappen, die nacheinander aufgedeckt werden; Werkstatt zweispaltig (Schema | Werkbank) */
+:root{
+  --bg:#f4f6f9; --surface:#ffffff; --surface-2:#eaeef3; --fg:#17202b; --muted:#526072; --line:#d3dae3;
+  --ink:#1d2836; --ink-fg:#ffffff;
+  --minus:#1d57c9; --minus-soft:#e2eafb; --plus:#b82d26; --plus-soft:#fbe4e1;
+  --electron:#e0a000; --electron-ink:#6e4a00; --hplus:#0b7d54; --sulfate:#7438cf;
+  --pb:#8b96a4; --pbo2:#5b3726; --pbso4:#ffffff; --acid:#a9d8ec; --sep:#f1ecdf; --case:#3a4554;
+  --ok:#14713a; --ok-soft:#e0f3e7; --bad:#ad261c; --bad-soft:#fbe5e2; --hint:#6e4a00; --hint-soft:#fff2cf;
+  --focus:#d99600;
+  --font-display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif;
+  --font-body:"Source Sans 3","Segoe UI",system-ui,-apple-system,sans-serif;
+  --font-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e131a; --surface:#151c26; --surface-2:#1c2532; --fg:#e7ecf2; --muted:#9ca8b7; --line:#2b3645;
+  --ink:#e7ecf2; --ink-fg:#0e131a;
+  --minus:#79a5ff; --minus-soft:#16264a; --plus:#ff8178; --plus-soft:#43191a;
+  --electron:#ffc63a; --electron-ink:#ffd978; --hplus:#45d49d; --sulfate:#b993ff;
+  --pb:#8e99a8; --pbo2:#80543c; --pbso4:#eeeeea; --acid:#21516a; --sep:#3a3a33; --case:#aeb8c6;
+  --ok:#5ad78d; --ok-soft:#12321f; --bad:#ff8d84; --bad-soft:#3d1816; --hint:#ffd370; --hint-soft:#372b0f;
+  --focus:#ffc63a; color-scheme:dark;
+}}
+:root[data-theme="dark"]{
+  --bg:#0e131a; --surface:#151c26; --surface-2:#1c2532; --fg:#e7ecf2; --muted:#9ca8b7; --line:#2b3645;
+  --ink:#e7ecf2; --ink-fg:#0e131a;
+  --minus:#79a5ff; --minus-soft:#16264a; --plus:#ff8178; --plus-soft:#43191a;
+  --electron:#ffc63a; --electron-ink:#ffd978; --hplus:#45d49d; --sulfate:#b993ff;
+  --pb:#8e99a8; --pbo2:#80543c; --pbso4:#eeeeea; --acid:#21516a; --sep:#3a3a33; --case:#aeb8c6;
+  --ok:#5ad78d; --ok-soft:#12321f; --bad:#ff8d84; --bad-soft:#3d1816; --hint:#ffd370; --hint-soft:#372b0f;
+  --focus:#ffc63a; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:1.0625rem;line-height:1.6}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--surface)}
+.wrap{max-width:72rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3,h4{font-family:var(--font-display);line-height:1.15;text-wrap:balance;margin:0}
+h1{font-size:clamp(2rem,5vw,3.1rem);font-weight:800;letter-spacing:-.02em}
+h2{font-size:clamp(1.55rem,3.2vw,2.1rem);font-weight:800;letter-spacing:-.01em}
+h3{font-size:1.2rem;font-weight:600}
+h4{font-size:1rem;font-weight:600}
+p{margin:0}
+.prose{max-width:65ch}
+.muted{color:var(--muted)}
+.small{font-size:.92rem}
+.eyebrow{font-family:var(--font-mono);font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px;border-radius:4px}
+h1:focus,h2:focus,h3:focus{outline:none}
+
+/* Formeln */
+.f,.fx{font-variant-numeric:lining-nums}
+.tok{white-space:nowrap}
+.f sub,.fx sub,.f sup,.fx sup{font-size:.7em;line-height:0}
+.f sub+sup,.fx sub+sup{margin-left:-.05em}
+.coef{margin-right:.06em}
+.ss{font-size:.75em;margin-left:.05em;color:var(--muted)}
+.arr{padding:0 .2em;font-weight:600}
+.op{padding:0 .05em}
+.eq{font-size:1.15rem;background:var(--surface-2);border-radius:8px;padding:.6rem 1rem;overflow-x:auto;line-height:2}
+
+/* Kopf */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+.top .wrap{display:flex;align-items:center;gap:1rem;padding-block:.55rem}
+.brand{font-family:var(--font-display);font-weight:800;font-size:1.05rem;white-space:nowrap;display:flex;align-items:center;gap:.5rem}
+.brand .cell{display:inline-grid;grid-template-columns:auto auto;gap:2px}
+.brand .cell i{display:block;width:6px;height:16px;border-radius:1px}
+.brand .cell i:first-child{background:var(--pb)}
+.brand .cell i:last-child{background:var(--pbo2)}
+.navscroll{overflow-x:auto;min-width:0;flex:1;scrollbar-width:thin}
+.nav{display:flex;gap:.35rem;list-style:none;margin:0;padding:.15rem 0}
+.nav a{display:inline-flex;align-items:center;gap:.35rem;text-decoration:none;font-size:.88rem;padding:.3rem .65rem;border-radius:999px;border:1px solid var(--line);white-space:nowrap;color:var(--fg)}
+.nav a .n{font-family:var(--font-mono);font-size:.75rem;color:var(--muted)}
+.nav a:hover{border-color:var(--muted)}
+.nav a.cur{background:var(--ink);color:var(--ink-fg);border-color:var(--ink)}
+.nav a.cur .n{color:var(--ink-fg)}
+.nav a.done{border-color:var(--ok)}
+.nav a.done .n::before{content:"\2713  ";color:var(--ok)}
+.nav a.cur.done .n::before{color:var(--ink-fg)}
+.nav a.locked{color:var(--muted);border-style:dashed;cursor:not-allowed}
+.nav a.locked .n::before{content:"\1f512 \fe0e  ";font-size:.85em}
+
+/* Kapitel */
+.view{padding-block:2.5rem 3rem}
+.chaphead{display:grid;gap:.6rem;margin-bottom:1.5rem}
+.lq{display:inline-flex;gap:.5rem;align-items:baseline;background:var(--surface);border:1.5px solid var(--ink);border-radius:10px;padding:.55rem .85rem;max-width:60ch}
+.lq b{font-family:var(--font-mono);font-size:.75rem;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.stepbar{display:flex;gap:.3rem;max-width:30rem}
+.stepbar span{flex:1;height:5px;border-radius:3px;background:var(--surface-2)}
+.stepbar span.on{background:var(--ink)}
+.steps{display:grid;gap:1.25rem}
+.step{display:grid;grid-template-columns:2.2rem minmax(0,1fr);gap:.9rem;align-items:start}
+.step>.sn{font-family:var(--font-mono);font-size:.85rem;border:1.5px solid var(--ink);border-radius:50%;width:2rem;height:2rem;display:grid;place-items:center;background:var(--surface)}
+.step.done>.sn{background:var(--ink);color:var(--ink-fg)}
+.step>.sb{display:grid;gap:.9rem;min-width:0}
+@media (prefers-reduced-motion: no-preference){.step.new>.sb{animation:rise .45s ease-out}}
+@keyframes rise{from{opacity:.35;transform:translateY(8px)}to{opacity:1;transform:none}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.2rem}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.25rem;align-items:start}
+@media (max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.stack{display:grid;gap:.9rem}
+.merke{border:2px solid var(--ink);border-radius:12px;padding:1rem 1.2rem;background:var(--surface);display:grid;gap:.5rem}
+.merke .k{font-family:var(--font-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase}
+.note{border:1px dashed var(--line);border-radius:10px;padding:.85rem 1rem;background:var(--surface)}
+.note ul{margin:.3rem 0 0;padding-left:1.15rem}
+details.note summary{cursor:pointer;font-weight:600}
+.chapnav{display:flex;flex-wrap:wrap;gap:.75rem;align-items:center;justify-content:space-between;margin-top:2.5rem;padding-top:1.25rem;border-top:1px solid var(--line)}
+.chapnav .st{font-size:.92rem;color:var(--muted)}
+
+/* Buttons */
+.btn{font:inherit;font-size:.95rem;font-weight:600;cursor:pointer;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);border-radius:8px;padding:.45rem .85rem;line-height:1.3;display:inline-flex;align-items:center;gap:.4rem;text-align:left}
+.btn:hover:not(:disabled){border-color:var(--muted)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn.primary{background:var(--ink);color:var(--ink-fg);border-color:var(--ink)}
+.btn.big{font-size:1.02rem;padding:.65rem 1.1rem}
+.btn.hint{background:var(--hint-soft);color:var(--hint);border-color:transparent}
+.btn.ghost{background:transparent}
+.row{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+
+/* Feedback */
+.fb{border-radius:8px;padding:.6rem .85rem;font-size:.98rem}
+.fb:empty{display:none}
+.fb.ok{background:var(--ok-soft);color:var(--ok)}
+.fb.bad{background:var(--bad-soft);color:var(--bad)}
+.fb.info{background:var(--surface-2);color:var(--fg)}
+.fb.hintfb{background:var(--hint-soft);color:var(--hint)}
+.fb .fx,.fb .f{color:var(--fg)}
+.reveal{border-radius:8px;padding:.7rem .9rem;background:var(--hint-soft);color:var(--fg)}
+.reveal.sol{background:var(--surface-2)}
+.reveal .lbl{display:block;font-family:var(--font-mono);font-size:.72rem;letter-spacing:.08em;text-transform:uppercase;color:var(--hint);margin-bottom:.15rem}
+.reveal.sol .lbl{color:var(--muted)}
+
+/* Eingaben */
+.quiz{display:grid;gap:.75rem}
+.quiz .qp{font-weight:600}
+.quiz fieldset{border:0;margin:0;padding:0;display:grid;gap:.4rem;min-width:0}
+.opt{display:flex;gap:.6rem;align-items:flex-start;padding:.5rem .7rem;border:1.5px solid var(--line);border-radius:8px;cursor:pointer;background:var(--surface)}
+.opt:hover{border-color:var(--muted)}
+.opt input{margin-top:.3rem;accent-color:var(--ink);flex:none}
+.opt.is-ok{border-color:var(--ok);background:var(--ok-soft)}
+.opt.is-bad{border-color:var(--bad);background:var(--bad-soft)}
+.numin{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.numin input,.coefin,.txtin{font:inherit;font-family:var(--font-mono);font-size:1rem;padding:.35rem .5rem;border:1.5px solid var(--line);border-radius:6px;background:var(--surface);color:var(--fg);width:7.5rem}
+.coefin{width:2.8rem;text-align:center;padding:.15rem .2rem;font-size:.95rem}
+.is-ok{border-color:var(--ok)!important;background:var(--ok-soft)!important}
+.is-bad{border-color:var(--bad)!important;background:var(--bad-soft)!important}
+textarea{font:inherit;font-size:1rem;width:100%;min-height:4.5rem;padding:.5rem .65rem;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg);resize:vertical}
+.guess{display:grid;gap:.5rem}
+.guess label{font-weight:600}
+.saved{font-size:.92rem;color:var(--muted);border-left:3px solid var(--line);padding-left:.7rem;white-space:pre-wrap}
+
+/* Pole */
+.tag{display:inline-flex;align-items:center;gap:.35rem;font-size:.82rem;font-weight:700;padding:.12rem .55rem;border-radius:999px;white-space:nowrap}
+.tag.minus{background:var(--minus-soft);color:var(--minus)}
+.tag.plus{background:var(--plus-soft);color:var(--plus)}
+.sign{display:inline-grid;place-items:center;width:1.15em;height:1.15em;border-radius:50%;color:var(--surface);font-weight:800;line-height:1;font-size:.95em}
+.tag.minus .sign{background:var(--minus)}
+.tag.plus .sign{background:var(--plus)}
+.halfbox{display:grid;gap:.45rem;padding:.85rem 1rem;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);min-width:0}
+.halfbox.minus{border-color:var(--minus)}
+.halfbox.plus{border-color:var(--plus)}
+
+/* Werkstatt */
+.ws{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:1.25rem;align-items:start}
+@media (max-width:900px){.ws{grid-template-columns:minmax(0,1fr)}}
+.stage{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:.5rem}
+.stage svg{width:100%;height:auto;display:block;touch-action:manipulation}
+.ws-side{display:grid;gap:.85rem}
+.task{display:grid;gap:.45rem}
+.task .phase{font-family:var(--font-mono);font-size:.75rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.task .q{font-size:1.08rem;font-weight:600}
+.card{border:1.5px solid var(--ink);border-radius:10px;padding:.85rem 1rem;display:grid;gap:.5rem;background:var(--surface)}
+.tray{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem}
+.tray .btn{font-size:.9rem;padding:.45rem .6rem;min-width:0}
+.tray .btn span.t{min-width:0;overflow-wrap:anywhere}
+.sw{width:14px;height:14px;border-radius:3px;flex:none;border:1px solid var(--line)}
+.meter{display:grid;gap:.3rem}
+.meter .bar{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden}
+.meter .bar i{display:block;height:100%;background:var(--ok);width:100%}
+.legend{display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;font-size:.9rem;margin-top:.75rem}
+.legend span{display:inline-flex;align-items:center;gap:.4rem}
+.part{cursor:pointer}
+.part .hl{fill:none;stroke:var(--focus);stroke-width:3;stroke-dasharray:6 4;opacity:0}
+.part:focus{outline:none}
+.part:focus-visible .hl,.part:hover .hl{opacity:1}
+.c-case{fill:var(--surface-2);stroke:var(--case);stroke-width:3}
+.c-lid{fill:var(--case)}
+.c-acid{fill:var(--acid)}
+.c-pb{fill:var(--pb)}
+.c-pbo2{fill:var(--pbo2)}
+.c-sep{fill:var(--sep);stroke:var(--muted);stroke-width:1;stroke-dasharray:3 2}
+.c-bar{fill:var(--case);stroke:var(--surface-2);stroke-width:2.5}
+.c-minus{fill:var(--minus)}
+.c-plus{fill:var(--plus)}
+.c-wire{fill:none;stroke:var(--case);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.c-lamp{fill:var(--surface);stroke:var(--case);stroke-width:2.5}
+.c-glow{fill:var(--electron)}
+.c-fil{fill:none;stroke:var(--case);stroke-width:1.6}
+.c-e{fill:var(--electron);stroke:var(--electron-ink);stroke-width:1.2}
+.c-h{fill:var(--hplus)}
+.c-so4{fill:var(--sulfate)}
+.c-dot{fill:var(--pbso4)}
+.c-txt{fill:var(--fg);font-family:var(--font-body);font-size:12px}
+.c-txt-m{fill:var(--muted);font-family:var(--font-body);font-size:11px}
+.c-signtxt{fill:var(--surface);font-family:var(--font-body);font-weight:800;font-size:15px}
+.c-axis{stroke:var(--muted);stroke-width:1.5}
+.c-grid{stroke:var(--line);stroke-width:1}
+.c-arrow-e{stroke:var(--electron-ink);stroke-width:2;fill:none}
+.c-marker{fill:var(--ink)}
+.c-markertxt{fill:var(--ink-fg);font-family:var(--font-mono);font-size:13px;font-weight:500}
+.c-lead{stroke:var(--ink);stroke-width:1.5}
+
+/* Beschriften */
+.labels{display:grid;gap:.45rem}
+.lab{display:grid;grid-template-columns:2rem minmax(0,1fr) 1.5rem;gap:.6rem;align-items:center}
+.lab .num{font-family:var(--font-mono);background:var(--ink);color:var(--ink-fg);border-radius:50%;width:1.8rem;height:1.8rem;display:grid;place-items:center;font-size:.85rem}
+.lab select{font:inherit;font-size:.98rem;padding:.35rem .5rem;border-radius:6px;border:1.5px solid var(--line);background:var(--surface);color:var(--fg);width:100%;min-width:0}
+.mk{font-weight:700;text-align:center}
+.mk.ok{color:var(--ok)} .mk.bad{color:var(--bad)}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:8px;overflow:hidden;justify-self:start}
+.seg button{font:inherit;font-weight:600;font-size:.92rem;border:0;background:var(--surface);color:var(--fg);padding:.4rem .8rem;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--ink-fg)}
+
+/* Elektrolyt */
+.range{display:grid;gap:.35rem}
+.range input{width:100%;accent-color:var(--ink)}
+.ticks{display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:.75rem;color:var(--muted)}
+.counts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.5rem}
+@media (max-width:560px){.counts{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.count{background:var(--surface-2);border-radius:8px;padding:.45rem .6rem;display:grid}
+.count b{font-family:var(--font-mono);font-size:1.25rem;font-weight:500;font-variant-numeric:tabular-nums}
+.count span{font-size:.85rem;color:var(--muted)}
+
+/* Zuordnen */
+.sort{display:grid;gap:.4rem}
+.sortrow{display:grid;grid-template-columns:minmax(0,1fr) auto 1.4rem;gap:.6rem;align-items:center;padding:.35rem .5rem .35rem .75rem;border:1.5px solid var(--line);border-radius:8px;background:var(--surface)}
+.sortrow .seg button{padding:.3rem .6rem;font-size:.85rem}
+.sortrow .seg button.a[aria-pressed="true"]{background:var(--minus);color:var(--surface)}
+.sortrow .seg button.k[aria-pressed="true"]{background:var(--plus);color:var(--surface)}
+@media (max-width:560px){.sortrow{grid-template-columns:minmax(0,1fr) 1.4rem}.sortrow .seg{grid-column:1/2;grid-row:2}}
+
+/* Gleichungseditor */
+.eqb{display:grid;gap:.6rem}
+.eqb input{font:inherit;font-family:var(--font-mono);font-size:1rem;width:100%;padding:.55rem .7rem;border:1.5px solid var(--line);border-radius:8px;background:var(--surface);color:var(--fg)}
+.eqb .prev{min-height:2.6rem;font-size:1.15rem;padding:.4rem .8rem;border-radius:8px;background:var(--surface-2);overflow-x:auto;line-height:2}
+.eqb .prev:empty::before{content:"Vorschau erscheint beim Tippen";color:var(--muted);font-size:.9rem}
+.keys{display:flex;flex-wrap:wrap;gap:.35rem}
+.keys .btn{font-family:var(--font-mono);font-size:.9rem;padding:.25rem .6rem}
+
+/* Potentialskala */
+.ladder svg{width:100%;max-width:440px;height:auto;display:block}
+.calc{font-size:1.12rem;line-height:2;overflow-x:auto}
+table.pot{width:100%;border-collapse:collapse}
+table.pot th,table.pot td{padding:.4rem 0;text-align:left}
+table.pot td:last-child,table.pot th:last-child{text-align:right;font-family:var(--font-mono)}
+table.pot thead tr{border-bottom:1px solid var(--line)}
+
+/* Zusammenfassung / Test */
+.sumq{display:grid;gap:.6rem}
+.score{font-family:var(--font-mono);font-size:.95rem}
+.result{display:grid;gap:.8rem;border:2px solid var(--ink);border-radius:12px;padding:1.2rem;background:var(--surface)}
+.series svg{width:100%;height:auto;display:block}
+footer{padding-block:2rem 3rem;color:var(--muted);font-size:.9rem;border-top:1px solid var(--line)}
+footer .row{justify-content:space-between}
+@media (max-width:560px){body{font-size:1rem}.eq{font-size:1.05rem}.step{grid-template-columns:minmax(0,1fr)}.step>.sn{display:none}}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <div class="brand"><span class="cell" aria-hidden="true"><i></i><i></i></span>Bleiakku</div>
+    <nav class="navscroll" aria-label="Kapitel"><ul class="nav" id="nav"></ul></nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ================= 0 EINSTIEG ================= -->
+<section class="view" id="v0" data-i="0">
+  <div class="chaphead">
+    <p class="eyebrow">Kapitel 0 &#183; Einstieg</p>
+    <h1 tabindex="-1">Wie liefert eine Autobatterie Strom?</h1>
+    <div class="stepbar" aria-hidden="true"></div>
+  </div>
+  <div class="steps">
+    <div class="step" data-need="1"><span class="sn">1</span><div class="sb">
+      <p class="prose" style="font-size:1.15rem">Du drehst den Z&#252;ndschl&#252;ssel. F&#252;r einen kurzen Moment bekommt der Anlasser sehr viel elektrische Energie und der Motor springt an. Die Energie kommt aus der Starterbatterie unter der Motorhaube.</p>
+      <div class="guess panel" data-key="g0">
+        <label for="g0">Deine Vermutung: Woher stammt die elektrische Energie in der Batterie, und was passiert dabei in ihrem Inneren?</label>
+        <textarea id="g0" placeholder="Schreibe ein bis zwei S&#228;tze &#8230;"></textarea>
+        <div class="row"><button class="btn primary" data-guess>Vermutung festhalten</button><span class="small muted">Du kannst sie sp&#228;ter &#252;berpr&#252;fen.</span></div>
+      </div>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">2</span><div class="sb">
+      <div class="two">
+        <figure class="series panel" style="margin:0">
+          <svg viewBox="0 0 360 200" role="img" aria-labelledby="serT">
+            <title id="serT">Eine Starterbatterie enth&#228;lt sechs Zellen, die hintereinander geschaltet sind.</title>
+            <rect x="14" y="44" width="332" height="120" rx="8" class="c-case"/>
+            <g id="serCells"></g>
+            <rect x="24" y="26" width="26" height="18" rx="3" class="c-minus"/>
+            <rect x="316" y="26" width="26" height="18" rx="3" class="c-plus"/>
+            <text x="37" y="18" text-anchor="middle" class="c-txt" style="font-weight:700">&#8722;</text>
+            <text x="329" y="18" text-anchor="middle" class="c-txt" style="font-weight:700">+</text>
+            <text x="180" y="190" text-anchor="middle" class="c-txt">Gesamtspannung 12 V</text>
+          </svg>
+        </figure>
+        <div class="panel"><div class="quiz" data-q="e1"></div></div>
+      </div>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">3</span><div class="sb">
+      <div class="panel"><div class="quiz" data-q="e2"></div></div>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">4</span><div class="sb">
+      <div class="merke">
+        <span class="k">Dein Weg durch die Einheit</span>
+        <p>Am Ende kannst du diese f&#252;nf Leitfragen beantworten:</p>
+        <ol style="margin:0;padding-left:1.3rem;display:grid;gap:.25rem">
+          <li>Wie ist der Bleiakku im geladenen Zustand schematisch aufgebaut?</li>
+          <li>Welcher Elektrolyt wird verwendet?</li>
+          <li>Welche Entladereaktionen finden an Anode und Kathode statt?</li>
+          <li>Wie lautet die Gesamtreaktion beim Entladen?</li>
+          <li>Wie l&#228;sst sich die Standardzellspannung berechnen?</li>
+        </ol>
+        <p class="small muted">Jedes Kapitel wird freigeschaltet, wenn du das vorherige abgeschlossen hast. Innerhalb eines Kapitels erscheint der n&#228;chste Schritt, sobald du den aktuellen gel&#246;st hast.</p>
+      </div>
+      <div class="row"><button class="btn primary" data-go>Kapitel abschlie&#223;en</button></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ================= 1 WERKSTATT ================= -->
+<section class="view" id="v1" data-i="1" hidden>
+  <div class="chaphead">
+    <p class="eyebrow">Kapitel 1 &#183; Werkstatt</p>
+    <h2 tabindex="-1">Den Akku zerlegen und wieder zusammensetzen</h2>
+    <p class="prose">Vor dir liegt eine geladene Zelle eines Bleiakkus im Querschnitt. Leitfragen f&#252;hren dich Schritt f&#252;r Schritt: Zuerst baust du sie aus, dann wieder zusammen. Am Ende schlie&#223;t du einen Stromkreis mit einer Lampe.</p>
+  </div>
+  <div class="steps">
+    <div class="step" data-need="1"><span class="sn">1</span><div class="sb">
+      <div class="ws" id="ws">
+        <div>
+          <div class="stage">
+            <svg id="wsSvg" viewBox="0 0 640 450" role="group" aria-label="Schema einer Bleiakku-Zelle. Bauteile mit der Tabulatortaste erreichbar, Enter w&#228;hlt aus."></svg>
+          </div>
+          <div class="legend" id="wsLegend" hidden aria-label="Legende">
+            <span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="5.5" class="c-e"/></svg>Elektron (gelb)</span>
+            <span><svg width="16" height="16" aria-hidden="true"><circle cx="8" cy="8" r="4.5" class="c-h"/></svg><span class="f">H^+</span> (Kreis)</span>
+            <span><svg width="16" height="16" aria-hidden="true"><rect x="3" y="3" width="10" height="10" transform="rotate(45 8 8)" class="c-so4"/></svg><span class="f">SO4^2-</span> (Raute)</span>
+            <span><svg width="16" height="16" aria-hidden="true"><rect x="1" y="1" width="14" height="14" rx="2" class="c-pb"/><circle cx="5" cy="5" r="1.6" class="c-dot"/><circle cx="11" cy="9" r="1.6" class="c-dot"/><circle cx="6" cy="12" r="1.4" class="c-dot"/></svg>wei&#223;e Punkte: Belag</span>
+          </div>
+        </div>
+        <div class="ws-side">
+          <div class="panel task">
+            <span class="phase" id="wsPhase"></span>
+            <p class="q" id="wsQ" aria-live="polite"></p>
+          </div>
+          <div class="fb" id="wsFb" role="status" aria-live="polite"></div>
+          <div class="card" id="wsCard" hidden></div>
+          <div class="panel quiz" id="wsQuiz" hidden></div>
+          <div class="panel stack" id="wsTrayBox" hidden style="gap:.6rem">
+            <h4>Ablage</h4>
+            <div class="tray" id="tray"></div>
+          </div>
+          <div class="panel meter" id="wsMeter" hidden>
+            <div class="row" style="justify-content:space-between"><span class="small">Ladezustand (Modell, Zeitraffer)</span><span class="small" id="meterTxt" style="font-family:var(--font-mono)">100 %</span></div>
+            <div class="bar"><i id="meterBar"></i></div>
+          </div>
+          <div class="row">
+            <button class="btn hint" id="wsHint">Hinweis</button>
+            <button class="btn primary" id="wsSwitch" hidden>Schalter schlie&#223;en</button>
+            <button class="btn" id="wsPause" hidden>Animation anhalten</button>
+            <button class="btn ghost" id="wsReset">Neu starten</button>
+          </div>
+        </div>
+      </div>
+      <div class="note small" id="wsModel" hidden>
+        <strong>Die Simulation ist ein vereinfachtes Modell.</strong>
+        <ul>
+          <li>Gr&#246;&#223;en, Abst&#228;nde und Teilchenzahlen sind nicht ma&#223;st&#228;blich; echte Zellen haben viel mehr Platten.</li>
+          <li>Ionen bewegen sich in Wirklichkeit ungeordnet und wandern nur im Mittel in eine Richtung.</li>
+          <li>Elektronen bewegen sich im Draht sehr langsam; der Strom setzt trotzdem praktisch sofort im ganzen Kreis ein.</li>
+          <li>Der Ladezustand sinkt im Zeitraffer. Was dabei chemisch passiert, kl&#228;rst du in den n&#228;chsten Kapiteln.</li>
+        </ul>
+      </div>
+    </div></div>
+    <div class="step" data-need="1" hidden><span class="sn">2</span><div class="sb">
+      <div class="merke">
+        <span class="k">Das hast du herausgefunden</span>
+        <p>Eine Zelle besteht aus Geh&#228;use, Bleiplatten, Blei(IV)-oxid-Platten, Separatoren, Verbindern, Elektrolyt und zwei Polen. Strom flie&#223;t nur, wenn der Stromkreis au&#223;en <em>und</em> innen geschlossen ist: au&#223;en durch Elektronen, innen durch wandernde Ionen.</p>
+        <p>Beim Betrieb ver&#228;ndern sich beide Plattensorten und die S&#228;ure. Warum, findest du in den n&#228;chsten Kapiteln heraus.</p>
+      </div>
+      <div class="row"><button class="btn primary" data-go>Kapitel abschlie&#223;en</button></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ================= 2 AUFBAU ================= -->
+<section class="view" id="v2" data-i="2" hidden>
+  <div class="chaphead">
+    <p class="eyebrow">Kapitel 2 &#183; Aufbau</p>
+    <h2 tabindex="-1">Wie ist der geladene Bleiakku aufgebaut?</h2>
+    <div class="lq"><b>Leitfrage 1</b><span>Wie ist der Bleiakku im geladenen Zustand schematisch aufgebaut?</span></div>
+    <div class="stepbar" aria-hidden="true"></div>
+  </div>
+  <div class="steps">
+    <div class="step" data-need="1"><span class="sn">1</span><div class="sb">
+      <p class="prose">Das vereinfachte Schema zeigt eine Zelle mit nur je einer Elektrode. Ordne jeder Nummer die passende Beschriftung zu. Eine Auswahlm&#246;glichkeit passt im geladenen Zustand nicht.</p>
+      <div class="two">
+        <div class="stage">
+          <svg id="abSvg" viewBox="0 0 520 390" role="img" aria-labelledby="abT">
+            <title id="abT">Schema einer Bleiakku-Zelle mit nummerierten Bauteilen 1 bis 7</title>
+            <defs><pattern id="abDots" width="7" height="7" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.4" class="c-dot"/><circle cx="5.5" cy="5.5" r="1.2" class="c-dot"/></pattern></defs>
+            <rect x="60" y="92" width="400" height="270" rx="8" class="c-case"/>
+            <rect x="54" y="82" width="412" height="14" rx="3" class="c-lid"/>
+            <rect id="abAcid" x="64" y="132" width="392" height="226" class="c-acid"/>
+            <rect x="257" y="130" width="6" height="220" class="c-sep"/>
+            <rect x="136" y="56" width="8" height="90" class="c-lid"/>
+            <rect x="376" y="56" width="8" height="90" class="c-lid"/>
+            <rect x="118" y="140" width="44" height="200" rx="2" class="c-pb"/>
+            <rect x="358" y="140" width="44" height="200" rx="2" class="c-pbo2"/>
+            <g id="abCoat" hidden>
+              <rect x="114" y="136" width="52" height="208" rx="3" fill="url(#abDots)" stroke="var(--muted)" stroke-width="1"/>
+              <rect x="354" y="136" width="52" height="208" rx="3" fill="url(#abDots)" stroke="var(--muted)" stroke-width="1"/>
+            </g>
+            <rect x="122" y="40" width="36" height="18" rx="3" class="c-minus"/>
+            <rect x="362" y="40" width="36" height="18" rx="3" class="c-plus"/>
+            <text x="140" y="54" text-anchor="middle" class="c-signtxt">&#8722;</text>
+            <text x="380" y="54" text-anchor="middle" class="c-signtxt">+</text>
+            <g aria-hidden="true">
+              <line x1="76" y1="30" x2="120" y2="46" class="c-lead"/><circle cx="66" cy="26" r="13" class="c-marker"/><text x="66" y="31" text-anchor="middle" class="c-markertxt">1</text>
+              <line x1="444" y1="30" x2="400" y2="46" class="c-lead"/><circle cx="454" cy="26" r="13" class="c-marker"/><text x="454" y="31" text-anchor="middle" class="c-markertxt">2</text>
+              <line x1="34" y1="240" x2="118" y2="240" class="c-lead"/><circle cx="24" cy="240" r="13" class="c-marker"/><text x="24" y="245" text-anchor="middle" class="c-markertxt">3</text>
+              <line x1="486" y1="240" x2="402" y2="240" class="c-lead"/><circle cx="496" cy="240" r="13" class="c-marker"/><text x="496" y="245" text-anchor="middle" class="c-markertxt">4</text>
+              <circle cx="210" cy="300" r="13" class="c-marker"/><text x="210" y="305" text-anchor="middle" class="c-markertxt">5</text>
+              <line x1="296" y1="112" x2="263" y2="150" class="c-lead"/><circle cx="306" cy="108" r="13" class="c-marker"/><text x="306" y="113" text-anchor="middle" class="c-markertxt">6</text>
+              <line x1="486" y1="330" x2="460" y2="330" class="c-lead"/><circle cx="496" cy="330" r="13" class="c-marker"/><text x="496" y="335" text-anchor="middle" class="c-markertxt">7</text>
+            </g>
+          </svg>
+        </div>
+        <div class="stack">
+          <div class="panel labels" id="abLabels"></div>
+          <div class="row">
+            <button class="btn primary" id="abCheck">Pr&#252;fen</button>
+            <button class="btn hint" id="abHint">Hinweis</button>
+            <button class="btn" id="abSol" disabled title="Zuerst einen Hinweis ansehen">L&#246;sung zeigen</button>
+          </div>
+          <div class="fb" id="abFb" role="status" aria-live="polite"></div>
+          <div class="stack" id="abHints"></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">2</span><div class="sb">
+      <div class="guess panel" data-key="g2">
+        <label for="g2">In der Werkstatt hast du beobachtet, wie sich die Platten beim Betrieb ver&#228;ndert haben. Vermute: Welcher Stoff bildet sich beim Entladen auf den Elektroden? Denk daran, was im Elektrolyten enthalten ist.</label>
+        <textarea id="g2" placeholder="Meine Vermutung &#8230;"></textarea>
+        <div class="row"><button class="btn primary" data-guess>Vermutung festhalten</button></div>
+      </div>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">3</span><div class="sb">
+      <div class="two">
+        <div class="stack">
+          <p>Schalte das Schema oben zwischen &#8222;geladen&#8220; und &#8222;entladen&#8220; um und vergleiche.</p>
+          <div class="seg" role="group" aria-label="Zustand der Zelle">
+            <button id="abCharged" aria-pressed="true">geladen</button>
+            <button id="abDis" aria-pressed="false">entladen</button>
+          </div>
+          <p class="small muted" id="abStateTxt">Geladen: Minuspol aus Blei (grau), Pluspol aus Blei(IV)-oxid (dunkelbraun).</p>
+        </div>
+        <div class="panel"><div class="quiz" data-q="ab1"></div></div>
+      </div>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">4</span><div class="sb">
+      <div class="merke">
+        <span class="k">Antwort auf Leitfrage 1</span>
+        <p>Im geladenen Zustand besteht der <span class="tag minus"><span class="sign">&#8722;</span>Minuspol</span> aus Blei (<span class="f">Pb</span>), der <span class="tag plus"><span class="sign">+</span>Pluspol</span> aus Blei(IV)-oxid (<span class="f">PbO2</span>). Beide tauchen in Schwefels&#228;ure. Separatoren trennen die Platten, Verbinder f&#252;hren zu den Polen, ein Geh&#228;use umschlie&#223;t alles.</p>
+        <p>Beim Entladen &#252;berzieht Bleisulfat (<span class="f">PbSO4</span>) beide Elektroden.</p>
+      </div>
+      <div class="row"><button class="btn primary" data-go>Kapitel abschlie&#223;en</button></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ================= 3 ELEKTROLYT ================= -->
+<section class="view" id="v3" data-i="3" hidden>
+  <div class="chaphead">
+    <p class="eyebrow">Kapitel 3 &#183; Elektrolyt</p>
+    <h2 tabindex="-1">Was befindet sich zwischen den Platten?</h2>
+    <div class="lq"><b>Leitfrage 2</b><span>Welcher Elektrolyt wird verwendet?</span></div>
+    <div class="stepbar" aria-hidden="true"></div>
+  </div>
+  <div class="steps">
+    <div class="step" data-need="1"><span class="sn">1</span><div class="sb">
+      <div class="panel"><div class="quiz" data-q="el0"></div></div>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">2</span><div class="sb">
+      <p class="prose">Der Elektrolyt ist <strong>w&#228;ssrige Schwefels&#228;ure</strong>. Laut den Unterrichtsunterlagen hat sie im geladenen Akku einen Massenanteil von etwa <strong>32 %</strong>. In Wasser zerf&#228;llt Schwefels&#228;ure in Ionen. Erg&#228;nze den fehlenden Koeffizienten:</p>
+      <div class="panel stack">
+        <div class="eq" style="background:transparent;padding:0"><span class="f">H2SO4 -></span> <input class="coefin" id="dissH" inputmode="numeric" autocomplete="off" aria-label="Koeffizient von H plus"> <span class="f">H^+ + SO4^2-</span></div>
+        <div class="row"><button class="btn primary" id="dissCheck">Pr&#252;fen</button><button class="btn hint" id="dissHint">Hinweis</button><button class="btn" id="dissSol" disabled title="Zuerst einen Hinweis ansehen">L&#246;sung zeigen</button></div>
+        <div class="fb" id="dissFb" role="status" aria-live="polite"></div>
+        <div id="dissHints" class="stack"></div>
+      </div>
+      <details class="note small">
+        <summary>Genauer betrachtet</summary>
+        <p style="margin-top:.4rem">Schwefels&#228;ure gibt ihr zweites Proton nur teilweise ab. In konzentrierter S&#228;ure liegt deshalb ein gro&#223;er Teil als Hydrogensulfat (<span class="f">HSO4^-</span>) vor, und <span class="f">H^+</span> steht vereinfacht f&#252;r Oxonium-Ionen (<span class="f">H3O^+</span>). F&#252;r die Reaktionsgleichungen im Unterricht rechnet man vereinfacht mit <span class="f">H^+</span> und <span class="f">SO4^2-</span>.</p>
+      </details>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">3</span><div class="sb">
+      <div class="panel stack">
+        <p class="qp" style="font-weight:600">Deine Vorhersage: Beim Entladen hast du gesehen, dass sich auf beiden Elektroden Bleisulfat bildet. Was passiert dabei mit der Konzentration der Schwefels&#228;ure?</p>
+        <div class="row" role="group" aria-label="Vorhersage">
+          <button class="btn" data-pred="steigt">Sie steigt.</button>
+          <button class="btn" data-pred="sinkt">Sie sinkt.</button>
+          <button class="btn" data-pred="gleich">Sie bleibt gleich.</button>
+        </div>
+        <p class="small muted">Es gibt hier noch kein richtig oder falsch. Im n&#228;chsten Schritt &#252;berpr&#252;fst du deine Vorhersage.</p>
+      </div>
+    </div></div>
+
+    <div class="step" data-need="2" hidden><span class="sn">4</span><div class="sb">
+      <div class="two">
+        <div class="stack">
+          <div class="stage"><svg id="bkSvg" viewBox="0 0 480 230" role="img" aria-label="Teilchenmodell des Elektrolyten zwischen zwei Elektroden"></svg></div>
+          <div class="range">
+            <label for="bkRange" class="small"><strong>Teilchenmodell:</strong> Ziehe den Regler bis &#8222;entladen&#8220; und beobachte die Ionen.</label>
+            <input type="range" id="bkRange" min="0" max="4" step="1" value="0">
+            <div class="ticks" aria-hidden="true"><span>geladen</span><span>&#188;</span><span>&#189;</span><span>&#190;</span><span>entladen</span></div>
+          </div>
+          <div class="counts" id="bkCounts"></div>
+          <p class="small muted" id="bkVal" aria-live="polite"></p>
+        </div>
+        <div class="stack">
+          <div class="fb" id="predFb"></div>
+          <div class="panel"><div class="quiz" data-q="el1"></div></div>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">5</span><div class="sb">
+      <div class="two">
+        <div class="panel stack">
+          <h3>Echter Akku und Standardbedingungen</h3>
+          <p class="small">Die Angabe &#8222;etwa 32 %&#8220; beschreibt die S&#228;ure in einem echten, geladenen Akku. Beim Entladen sinkt die Konzentration; wie weit, h&#228;ngt vom Akkutyp ab und steht nicht in den Unterlagen. Man kann deshalb den Ladezustand &#252;ber die Dichte der S&#228;ure pr&#252;fen.</p>
+          <p class="small">Sp&#228;ter rechnest du mit Standardpotentialen <span class="f">E&#176;</span>. Sie gelten f&#252;r festgelegte <strong>Standardbedingungen</strong>: 25 &#176;C, 1013 hPa und 1 mol/L der gel&#246;sten Teilchen.</p>
+        </div>
+        <div class="panel"><div class="quiz" data-q="el2"></div></div>
+      </div>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">6</span><div class="sb">
+      <div class="merke">
+        <span class="k">Antwort auf Leitfrage 2</span>
+        <p>Der Elektrolyt ist w&#228;ssrige Schwefels&#228;ure (<span class="f">H2SO4(aq)</span>), im geladenen Zustand etwa 32 %ig. Sie enth&#228;lt <span class="f">H^+</span>- und <span class="f">SO4^2-</span>-Ionen, leitet den Strom im Inneren und liefert Teilchen f&#252;r die Elektrodenreaktionen. Beim Entladen sinkt ihre Konzentration.</p>
+      </div>
+      <div class="row"><button class="btn primary" data-go>Kapitel abschlie&#223;en</button></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ================= 4 TEILREAKTIONEN ================= -->
+<section class="view" id="v4" data-i="4" hidden>
+  <div class="chaphead">
+    <p class="eyebrow">Kapitel 4 &#183; Teilreaktionen</p>
+    <h2 tabindex="-1">Was passiert an den beiden Elektroden?</h2>
+    <div class="lq"><b>Leitfrage 3</b><span>Welche Entladereaktionen finden an Anode und Kathode statt?</span></div>
+    <div class="stepbar" aria-hidden="true"></div>
+  </div>
+  <div class="steps">
+    <div class="step" data-need="1"><span class="sn">1</span><div class="sb">
+      <p class="prose">Beim Entladen wird aus <span class="f">Pb</span> und aus <span class="f">PbO2</span> jeweils <span class="f">PbSO4</span>. Ob dabei Elektronen abgegeben oder aufgenommen werden, verraten die Oxidationszahlen. Bestimme die Oxidationszahl von Blei:</p>
+      <div class="panel stack">
+        <div class="row" style="gap:1.25rem">
+          <label class="numin"><span>in <span class="f">Pb</span>:</span><input class="coefin" id="ox1" autocomplete="off" style="width:3.4rem"></label>
+          <label class="numin"><span>in <span class="f">PbO2</span>:</span><input class="coefin" id="ox2" autocomplete="off" style="width:3.4rem"></label>
+          <label class="numin"><span>in <span class="f">PbSO4</span>:</span><input class="coefin" id="ox3" autocomplete="off" style="width:3.4rem"></label>
+        </div>
+        <p class="small muted">Schreibe z. B. 0, +2 oder +IV.</p>
+        <div class="row"><button class="btn primary" id="oxCheck">Pr&#252;fen</button><button class="btn hint" id="oxHint">Hinweis</button><button class="btn" id="oxSol" disabled title="Zuerst einen Hinweis ansehen">L&#246;sung zeigen</button></div>
+        <div class="fb" id="oxFb" role="status" aria-live="polite"></div>
+        <div id="oxHints" class="stack"></div>
+      </div>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">2</span><div class="sb">
+      <div class="panel"><div class="quiz" data-q="tr1"></div></div>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">3</span><div class="sb">
+      <div class="note">Die Elektrode, an der die <strong>Oxidation</strong> stattfindet, hei&#223;t <strong>Anode</strong>. An der <strong>Kathode</strong> findet die <strong>Reduktion</strong> statt.</div>
+      <p>Ordne zu: Geh&#246;rt die Aussage beim Entladen zur Anode oder zur Kathode?</p>
+      <div class="sort" id="sortList"></div>
+      <div class="row">
+        <button class="btn primary" id="sortCheck">Pr&#252;fen</button>
+        <button class="btn hint" id="sortHint">Hinweis</button>
+        <button class="btn" id="sortSol" disabled title="Zuerst einen Hinweis ansehen">L&#246;sung zeigen</button>
+      </div>
+      <div class="fb" id="sortFb" role="status" aria-live="polite"></div>
+      <div id="sortHints" class="stack"></div>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">4</span><div class="sb">
+      <p>Stelle die Teilgleichung f&#252;r die <strong>Anode</strong> auf: Wie viele Elektronen gibt ein Blei-Atom ab?</p>
+      <div class="halfbox minus">
+        <span class="tag minus"><span class="sign">&#8722;</span>Anode &#183; Oxidation &#183; Minuspol</span>
+        <div class="eq" style="background:transparent;padding:.2rem 0"><span class="f">Pb + SO4^2- -></span> <span class="f">PbSO4 +</span> <input class="coefin" id="cA" inputmode="numeric" aria-label="Anzahl der Elektronen an der Anode" autocomplete="off"> <span class="f">e^-</span></div>
+      </div>
+      <div class="row"><button class="btn primary" id="anCheck">Pr&#252;fen</button><button class="btn hint" id="anHint">Hinweis</button><button class="btn" id="anSol" disabled title="Zuerst einen Hinweis ansehen">L&#246;sung zeigen</button></div>
+      <div class="fb" id="anFb" role="status" aria-live="polite"></div>
+      <div id="anHints" class="stack"></div>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">5</span><div class="sb">
+      <p>Jetzt die <strong>Kathode</strong>. Das ist schwieriger: Die Sauerstoff-Atome aus <span class="f">PbO2</span> m&#252;ssen irgendwo hin. Erg&#228;nze alle Koeffizienten.</p>
+      <div class="halfbox plus">
+        <span class="tag plus"><span class="sign">+</span>Kathode &#183; Reduktion &#183; Pluspol</span>
+        <div class="eq" style="background:transparent;padding:.2rem 0"><span class="f">PbO2 +</span> <input class="coefin" id="cB" inputmode="numeric" aria-label="Koeffizient von H plus" autocomplete="off"> <span class="f">H^+ + SO4^2- +</span> <input class="coefin" id="cC" inputmode="numeric" aria-label="Anzahl der Elektronen an der Kathode" autocomplete="off"> <span class="f">e^- -></span> <span class="f">PbSO4 +</span> <input class="coefin" id="cD" inputmode="numeric" aria-label="Koeffizient von Wasser" autocomplete="off"> <span class="f">H2O</span></div>
+      </div>
+      <div class="row"><button class="btn primary" id="kaCheck">Pr&#252;fen</button><button class="btn hint" id="kaHint">Hinweis</button><button class="btn" id="kaSol" disabled title="Zuerst einen Hinweis ansehen">L&#246;sung zeigen</button></div>
+      <div class="fb" id="kaFb" role="status" aria-live="polite"></div>
+      <div id="kaHints" class="stack"></div>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">6</span><div class="sb">
+      <div class="merke">
+        <span class="k">Antwort auf Leitfrage 3</span>
+        <div class="two">
+          <div class="halfbox minus">
+            <span class="tag minus"><span class="sign">&#8722;</span>Anode &#183; Oxidation &#183; Minuspol</span>
+            <p class="eq"><span class="f">Pb + SO4^2- -> PbSO4 + 2e^-</span></p>
+          </div>
+          <div class="halfbox plus">
+            <span class="tag plus"><span class="sign">+</span>Kathode &#183; Reduktion &#183; Pluspol</span>
+            <p class="eq"><span class="f">PbO2 + 4H^+ + SO4^2- + 2e^- -> PbSO4 + 2H2O</span></p>
+          </div>
+        </div>
+        <p class="small">An beiden Elektroden entsteht Bleisulfat. Beim Laden laufen die Reaktionen umgekehrt ab; dann ist die Blei-Elektrode die Kathode. Die Pole (+/&#8722;) bleiben gleich.</p>
+      </div>
+      <div class="row"><button class="btn primary" data-go>Kapitel abschlie&#223;en</button></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ================= 5 GESAMTREAKTION ================= -->
+<section class="view" id="v5" data-i="5" hidden>
+  <div class="chaphead">
+    <p class="eyebrow">Kapitel 5 &#183; Gesamtreaktion</p>
+    <h2 tabindex="-1">Die Gesamtreaktion selbst aufstellen</h2>
+    <div class="lq"><b>Leitfrage 4</b><span>Wie lautet die Gesamtreaktion beim Entladen?</span></div>
+    <div class="stepbar" aria-hidden="true"></div>
+  </div>
+  <div class="steps">
+    <div class="step" data-need="1"><span class="sn">1</span><div class="sb">
+      <p>Deine Teilgleichungen aus Kapitel 4:</p>
+      <p class="eq"><span class="f">Pb + SO4^2- -> PbSO4 + 2e^-</span><br><span class="f">PbO2 + 4H^+ + SO4^2- + 2e^- -> PbSO4 + 2H2O</span></p>
+      <div class="panel"><div class="quiz" data-q="ge1"></div></div>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">2</span><div class="sb">
+      <p class="prose">Addiere die beiden Teilgleichungen. K&#252;rze dabei alles, was auf beiden Seiten steht, und fasse gleiche Teilchen zusammen. <strong>Schreibe die Gesamtreaktion in Ionenschreibweise auf.</strong></p>
+      <div class="panel eqb" data-eq="ion">
+        <label for="eqIon" class="small"><strong>Deine Gleichung</strong> &#183; Pfeil als <code>-&gt;</code>, Ladungen mit <code>^</code> (z. B. <code>H^+</code>, <code>SO4^2-</code>), Elektronen als <code>e^-</code></label>
+        <input id="eqIon" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="z. B. A + 2B^+ -> C + D2O">
+        <div class="keys" aria-label="Zeichen einf&#252;gen"><button class="btn" data-ins=" -> ">&#8594;</button><button class="btn" data-ins=" + ">+</button><button class="btn" data-ins="^+">&#8314;</button><button class="btn" data-ins="^2-">&#178;&#8315;</button><button class="btn" data-ins="e^-">e&#8315;</button></div>
+        <div><span class="small muted">So wird deine Eingabe gelesen:</span><div class="prev" aria-live="polite"></div></div>
+        <div class="row"><button class="btn primary" data-a="check">Pr&#252;fen</button><button class="btn hint" data-a="hint">Hinweis</button><button class="btn" data-a="sol" disabled title="Zuerst einen Hinweis ansehen">L&#246;sung zeigen</button></div>
+        <div class="fb" role="status" aria-live="polite"></div>
+        <div class="hints stack"></div>
+        <div class="solbox"></div>
+      </div>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">3</span><div class="sb">
+      <p class="prose">In der Ionenschreibweise stehen <span class="f">H^+</span> und <span class="f">SO4^2-</span> einzeln. Sie stammen aus der Schwefels&#228;ure. <strong>Schreibe die Gesamtreaktion als Stoffgleichung mit <span class="f">H2SO4</span>.</strong></p>
+      <div class="panel eqb" data-eq="stoff">
+        <label for="eqStoff" class="small"><strong>Deine Stoffgleichung</strong></label>
+        <input id="eqStoff" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gleichung mit H2SO4 &#8230;">
+        <div class="keys" aria-label="Zeichen einf&#252;gen"><button class="btn" data-ins=" -> ">&#8594;</button><button class="btn" data-ins=" + ">+</button></div>
+        <div><span class="small muted">So wird deine Eingabe gelesen:</span><div class="prev" aria-live="polite"></div></div>
+        <div class="row"><button class="btn primary" data-a="check">Pr&#252;fen</button><button class="btn hint" data-a="hint">Hinweis</button><button class="btn" data-a="sol" disabled title="Zuerst einen Hinweis ansehen">L&#246;sung zeigen</button></div>
+        <div class="fb" role="status" aria-live="polite"></div>
+        <div class="hints stack"></div>
+        <div class="solbox"></div>
+      </div>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">4</span><div class="sb">
+      <div class="panel stack">
+        <h3>Zur&#252;ck zu deiner Vermutung</h3>
+        <p class="small">Zu Beginn hast du vermutet:</p>
+        <p class="saved" id="g0echo"></p>
+        <p class="small">Vergleiche mit der Gesamtreaktion: Die elektrische Energie stammt aus der Redoxreaktion von Blei und Blei(IV)-oxid mit Schwefels&#228;ure zu Bleisulfat und Wasser. Was war an deiner Vermutung schon richtig?</p>
+      </div>
+      <div class="merke">
+        <span class="k">Antwort auf Leitfrage 4</span>
+        <p>Ionengleichung: <span class="f">Pb + PbO2 + 4H^+ + 2SO4^2- -> 2PbSO4 + 2H2O</span></p>
+        <p>Stoffgleichung: <span class="f">Pb + PbO2 + 2H2SO4 -> 2PbSO4 + 2H2O</span></p>
+        <p class="small">Schwefels&#228;ure wird verbraucht und Wasser gebildet. Deshalb sinkt die S&#228;urekonzentration beim Entladen.</p>
+      </div>
+      <div class="row"><button class="btn primary" data-go>Kapitel abschlie&#223;en</button></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ================= 6 ZELLSPANNUNG ================= -->
+<section class="view" id="v6" data-i="6" hidden>
+  <div class="chaphead">
+    <p class="eyebrow">Kapitel 6 &#183; Zellspannung</p>
+    <h2 tabindex="-1">Wie gro&#223; ist die Spannung einer Zelle?</h2>
+    <div class="lq"><b>Leitfrage 5</b><span>Wie l&#228;sst sich die Standardzellspannung berechnen?</span></div>
+    <div class="stepbar" aria-hidden="true"></div>
+  </div>
+  <div class="steps">
+    <div class="step" data-need="1"><span class="sn">1</span><div class="sb">
+      <p class="prose">In Tabellen stehen <strong>Standard-Reduktionspotentiale</strong>: Jeder Wert gilt f&#252;r die <em>Reduktion</em> des Redoxpaars unter Standardbedingungen, gemessen gegen die Standard-Wasserstoffelektrode (0 V).</p>
+      <div class="two">
+        <div class="stack">
+          <div class="panel">
+            <table class="pot">
+              <caption class="small muted" style="text-align:left;caption-side:bottom;padding-top:.5rem">Werte laut Unterrichtsunterlagen; andere Tabellen nennen teils leicht abweichende Werte (z. B. +1,685 V bzw. &#8722;0,356 V).</caption>
+              <thead><tr><th>Redoxpaar (Ox/Red)</th><th>E&#176; in V</th></tr></thead>
+              <tbody>
+                <tr><td><span class="f">PbO2</span>/<span class="f">PbSO4</span></td><td>+1,69</td></tr>
+                <tr><td><span class="f">PbSO4</span>/<span class="f">Pb</span></td><td>&#8722;0,36</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="stage ladder"><svg id="ldSvg" viewBox="0 0 440 360" role="img" aria-label="Potentialskala mit den beiden Redoxpaaren des Bleiakkus"></svg></div>
+        </div>
+        <div class="panel"><div class="quiz" data-q="sp1"></div></div>
+      </div>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">2</span><div class="sb">
+      <div class="panel"><div class="quiz" data-q="sp0"></div></div>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">3</span><div class="sb">
+      <div class="two">
+        <div class="panel"><div class="quiz" data-q="sp2"></div></div>
+        <div class="panel stack" id="spResult" hidden>
+          <h3>So wird gerechnet</h3>
+          <p class="calc">U&#176; = E&#176;(Kathode) &#8722; E&#176;(Anode)<br>U&#176; = 1,69 V &#8722; (&#8722;0,36 V)<br>U&#176; = 1,69 V + 0,36 V = <strong>2,05 V</strong></p>
+        </div>
+      </div>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">4</span><div class="sb">
+      <div class="panel"><div class="quiz" data-q="sp4"></div></div>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">5</span><div class="sb">
+      <p>Zur&#252;ck zum Einstieg: Dort hast du die Spannung einer Zelle grob abgesch&#228;tzt.</p>
+      <div class="panel"><div class="quiz" data-q="sp3"></div></div>
+    </div></div>
+
+    <div class="step" data-need="1" hidden><span class="sn">6</span><div class="sb">
+      <div class="merke">
+        <span class="k">Antwort auf Leitfrage 5</span>
+        <p class="calc" style="font-size:1.05rem">U&#176; = E&#176;(Kathode) &#8722; E&#176;(Anode) = 1,69 V &#8722; (&#8722;0,36 V) = <strong>2,05 V</strong></p>
+        <p class="small">Beide Werte werden als Reduktionspotentiale eingesetzt, so wie sie in der Tabelle stehen. An der Anode l&#228;uft aber die Oxidation, also die Umkehrung. Deshalb wird ihr Potential subtrahiert. Die echte Spannung eines Akkus mit 32 %iger S&#228;ure weicht etwas ab, weil keine Standardbedingungen vorliegen.</p>
+      </div>
+      <div class="row"><button class="btn primary" data-go>Kapitel abschlie&#223;en</button></div>
+    </div></div>
+  </div>
+</section>
+
+<!-- ================= 7 ZUSAMMENFASSUNG ================= -->
+<section class="view" id="v7" data-i="7" hidden>
+  <div class="chaphead">
+    <p class="eyebrow">Kapitel 7 &#183; Zusammenfassung</p>
+    <h2 tabindex="-1">Erst selbst erinnern, dann vergleichen</h2>
+    <p class="prose">Beantworte jede Leitfrage zuerst in eigenen Worten, ohne zur&#252;ckzubl&#228;ttern. Danach kannst du sie mit der Musterantwort vergleichen. Deine Antworten kommen mit in die PDF-Zusammenfassung.</p>
+    <div class="stepbar" aria-hidden="true"></div>
+  </div>
+  <div class="steps" id="sumSteps"></div>
+</section>
+
+<!-- ================= 8 SELBSTTEST ================= -->
+<section class="view" id="v8" data-i="8" hidden>
+  <div class="chaphead">
+    <p class="eyebrow">Kapitel 8 &#183; Selbsttest</p>
+    <h2 tabindex="-1">Kannst du die Leitfragen beantworten?</h2>
+    <p class="prose">Sieben Fragen, eine nach der anderen. Bei jeder Frage kannst du dir zuerst einen Hinweis holen; danach l&#228;sst sich die L&#246;sung freischalten.</p>
+    <p class="score" id="score" aria-live="polite">Ohne L&#246;sungshilfe richtig: 0 von 7</p>
+    <div class="stepbar" aria-hidden="true"></div>
+  </div>
+  <div class="steps">
+    <div class="step" data-need="1"><span class="sn">1</span><div class="sb"><div class="panel"><div class="quiz" data-q="t1"></div></div></div></div>
+    <div class="step" data-need="1" hidden><span class="sn">2</span><div class="sb"><div class="panel"><div class="quiz" data-q="t2"></div></div></div></div>
+    <div class="step" data-need="1" hidden><span class="sn">3</span><div class="sb"><div class="panel"><div class="quiz" data-q="t3"></div></div></div></div>
+    <div class="step" data-need="1" hidden><span class="sn">4</span><div class="sb"><div class="panel"><div class="quiz" data-q="t4"></div></div></div></div>
+    <div class="step" data-need="1" hidden><span class="sn">5</span><div class="sb"><div class="panel"><div class="quiz" data-q="t5"></div></div></div></div>
+    <div class="step" data-need="1" hidden><span class="sn">6</span><div class="sb"><div class="panel"><div class="quiz" data-q="t6"></div></div></div></div>
+    <div class="step" data-need="1" hidden><span class="sn">7</span><div class="sb"><div class="panel"><div class="quiz" data-q="t7"></div></div></div></div>
+    <div class="step" data-need="1" hidden><span class="sn">&#10003;</span><div class="sb">
+      <div class="result">
+        <h3>Geschafft!</h3>
+        <p id="finalScore"></p>
+        <p class="small">Lade dir jetzt deine Zusammenfassung als PDF herunter. Sie enth&#228;lt die Antworten auf alle f&#252;nf Leitfragen, die wichtigsten Gleichungen, deine eigenen Antworten aus Kapitel 7 und dein Testergebnis.</p>
+        <label class="numin" for="pdfName"><span class="small">Dein Name (optional):</span><input id="pdfName" class="txtin" style="width:14rem;font-family:var(--font-body)" autocomplete="off"></label>
+        <div class="row"><button class="btn primary big" id="pdfBtn">Zusammenfassung als PDF herunterladen</button></div>
+        <div class="fb" id="pdfFb" role="status" aria-live="polite"></div>
+      </div>
+    </div></div>
+  </div>
+</section>
+
+<div class="chapnav" id="chapnav">
+  <button class="btn ghost" id="prevBtn">&#8592; Zur&#252;ck</button>
+  <span class="st" id="navSt" aria-live="polite"></span>
+  <button class="btn primary big" id="nextBtn" disabled>Weiter</button>
+</div>
+</main>
+
+<footer>
+  <div class="wrap row">
+    <p>Fachliche Angaben nach den Unterrichtsunterlagen. Alle Darstellungen sind vereinfachte Modelle. Akkus&#228;ure ist &#228;tzend, Bleiverbindungen sind giftig.</p>
+    <div class="row">
+      <button class="btn ghost small" id="teacherBtn">Alle Kapitel freischalten (Lehrkraft)</button>
+      <button class="btn ghost small" id="resetBtn">Fortschritt zur&#252;cksetzen</button>
+    </div>
+    <div class="fb" id="resetFb" style="flex-basis:100%"></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+"use strict";
+const $=(s,r=document)=>r.querySelector(s);
+const $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const reduceMotion=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+const store={get(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}};
+
+/* ---------- Formeln ---------- */
+const subs=s=>s.replace(/([A-Za-z)])(\d+)/g,'$1<sub>$2</sub>');
+function chem(src){
+  return src.trim().split(/\s+/).map(tok=>{
+    if(tok==='->') return '<span class="arr">\u2192</span>';
+    if(tok==='+') return '<span class="op">+</span>';
+    let coef='',body=tok; const m=tok.match(/^(\d+)([A-Za-z(].*)$/); if(m){coef=m[1];body=m[2];}
+    let st=''; const sm=body.match(/(\((?:aq|s|l|g)\))$/); if(sm){st=sm[1];body=body.slice(0,-st.length);}
+    let ch=''; const ci=body.indexOf('^'); if(ci>=0){ch=body.slice(ci+1).replace(/-/g,'\u2212');body=body.slice(0,ci);}
+    const h=subs(body)+(ch?`<sup>${ch}</sup>`:'');
+    return `<span class="tok">${coef?`<span class="coef">${coef}</span>`:''}${h}${st?`<span class="ss">${st}</span>`:''}</span>`;
+  }).join(' ');
+}
+const F=s=>`<span class="fx">${chem(s)}</span>`;
+function renderFormulas(root){ $$('.f',root).forEach(el=>{ if(el.dataset.done) return; el.innerHTML=chem(el.textContent); el.dataset.done='1'; }); }
+function chemSegs(src){
+  const segs=[];
+  src.trim().split(/\s+/).forEach((tok,i)=>{
+    if(i) segs.push({t:' ',k:'n'});
+    if(tok==='->'){segs.push({t:'\u2192',k:'a'});return;}
+    let coef='',body=tok; const m=tok.match(/^(\d+)([A-Za-z(].*)$/); if(m){coef=m[1];body=m[2];}
+    if(coef) segs.push({t:coef,k:'n'});
+    let ch=''; const ci=body.indexOf('^'); if(ci>=0){ch=body.slice(ci+1).replace(/-/g,'\u2212');body=body.slice(0,ci);}
+    body.split(/(\d+)/).forEach((p,j)=>{ if(p) segs.push({t:p,k:(j%2)?'b':'n'}); });
+    if(ch) segs.push({t:ch,k:'p'});
+  });
+  return segs;
+}
+function svgChem(src,fs){
+  let off=0,h='';
+  chemSegs(src).forEach(s=>{const tgt=s.k==='b'?fs*.3:s.k==='p'?-fs*.42:0; const dy=tgt-off; off=tgt;
+    h+=`<tspan dy="${dy.toFixed(1)}"${(s.k==='b'||s.k==='p')?` font-size="${(fs*.7).toFixed(1)}"`:''}>${s.t}</tspan>`;});
+  return h;
+}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function parseNum(s){ s=String(s).trim().replace(/\u2212/g,'-').replace(',','.').replace(/[^\d.\-+]/g,''); return s===''?NaN:parseFloat(s); }
+
+/* ================= KAPITEL & ETAPPEN ================= */
+const CH=[{id:'einstieg',t:'Einstieg'},{id:'werkstatt',t:'Werkstatt'},{id:'aufbau',t:'Aufbau'},{id:'elektrolyt',t:'Elektrolyt'},{id:'teilreaktionen',t:'Teilreaktionen'},{id:'gesamtreaktion',t:'Gesamtreaktion'},{id:'spannung',t:'Zellspannung'},{id:'zusammenfassung',t:'Zusammenfassung'},{id:'selbsttest',t:'Selbsttest'}];
+const KEY='bleiakku-fortschritt-v2';
+let prog=store.get(KEY)||{max:0,done:[],notes:{}};
+if(!prog.notes) prog.notes={};
+const save=()=>store.set(KEY,prog);
+let cur=0;
+const views=$$('.view');
+
+function renderNav(){
+  $('#nav').innerHTML=CH.map((c,i)=>{const locked=i>prog.max; return `<li><a href="#${c.id}" data-i="${i}" class="${i===cur?'cur ':''}${prog.done.includes(i)?'done ':''}${locked?'locked':''}" ${locked?'aria-disabled="true"':''} ${i===cur?'aria-current="page"':''}><span class="n">${i}</span>${c.t}</a></li>`;}).join('');
+}
+function updateChapNav(){
+  const done=prog.done.includes(cur);
+  $('#prevBtn').hidden=cur===0; $('#prevBtn').textContent='\u2190 '+(cur>0?CH[cur-1].t:'');
+  const nb=$('#nextBtn');
+  if(cur===CH.length-1){ nb.hidden=true; $('#navSt').textContent=done?'Alle Kapitel abgeschlossen.':'Beantworte alle Fragen, um die PDF freizuschalten.'; return; }
+  nb.hidden=false; nb.disabled=!done; nb.textContent=`Weiter: Kapitel ${cur+1} \u00b7 ${CH[cur+1].t} \u2192`;
+  $('#navSt').textContent=done?'Kapitel abgeschlossen.':'\ud83d\udd12\ufe0e Schlie\u00dfe zuerst alle Schritte dieses Kapitels ab.';
+}
+function show(i,focus){
+  i=Math.max(0,Math.min(i,prog.max)); cur=i;
+  views.forEach(v=>v.hidden=+v.dataset.i!==i);
+  renderNav(); updateChapNav();
+  if(location.hash!=='#'+CH[i].id){ try{history.replaceState(null,'','#'+CH[i].id);}catch(e){location.hash=CH[i].id;} }
+  window.scrollTo(0,0);
+  if(focus){const h=$('h1,h2',views[i]); if(h) h.focus({preventScroll:true});}
+  const a=$(`.nav a[data-i="${i}"]`); if(a&&a.scrollIntoView) a.scrollIntoView({block:'nearest',inline:'nearest'});
+  if(i===1) W.resume(); else W.halt();
+}
+function chapterDone(i){
+  if(!prog.done.includes(i)) prog.done.push(i);
+  prog.max=Math.max(prog.max,Math.min(i+1,CH.length-1)); save(); renderNav(); updateChapNav();
+  if(i<CH.length-1) setTimeout(()=>$('#nextBtn').focus({preventScroll:false}),50);
+}
+$('#nav').addEventListener('click',e=>{const a=e.target.closest('a'); if(!a) return; e.preventDefault(); const i=+a.dataset.i; if(i>prog.max) return; show(i,true);});
+$('#prevBtn').addEventListener('click',()=>show(cur-1,true));
+$('#nextBtn').addEventListener('click',()=>show(cur+1,true));
+window.addEventListener('hashchange',()=>{const i=CH.findIndex(c=>'#'+c.id===location.hash); if(i>=0&&i!==cur) show(i,true);});
+
+function stepsOf(view){ return $$('.steps > .step',view); }
+function updateStepBar(view){
+  const bar=$('.stepbar',view); if(!bar) return; const st=stepsOf(view);
+  bar.innerHTML=st.map(s=>`<span class="${s.classList.contains('done')?'on':''}"></span>`).join('');
+}
+function task(el,key){
+  const s=el.closest('.step'); if(!s) return;
+  s._got=s._got||new Set(); if(s._got.has(key)) return; s._got.add(key);
+  if(s._got.size>=(+s.dataset.need||1)) advance(s);
+}
+function advance(s){
+  if(s.classList.contains('done')) return;
+  s.classList.add('done');
+  const view=s.closest('.view'), st=stepsOf(view), k=st.indexOf(s), nx=st[k+1];
+  updateStepBar(view);
+  if(nx){ if(nx.hidden){ nx.hidden=false; nx.classList.add('new'); renderFormulas(nx); if(nx._onShow) nx._onShow();
+      setTimeout(()=>{ nx.scrollIntoView({behavior:reduceMotion?'auto':'smooth',block:'start'}); const f=$('.sb',nx); if(f){f.setAttribute('tabindex','-1'); f.focus({preventScroll:true});} },reduceMotion?0:250); } }
+  else chapterDone(+view.dataset.i);
+}
+function revealAll(view){ stepsOf(view).forEach(s=>{ s.hidden=false; s.classList.add('done'); if(s._onShow) s._onShow(); }); updateStepBar(view); }
+$$('.sb').forEach(sb=>sb.addEventListener('blur',()=>sb.removeAttribute('tabindex')));
+
+// "Weiter"/"Kapitel abschlie\u00dfen"-Kn\u00f6pfe
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]'); if(!b) return; b.disabled=true; b.textContent='\u2713 Erledigt'; task(b,'go');});
+// Vermutungen
+$$('.guess').forEach(g=>{
+  const ta=$('textarea',g), btn=$('[data-guess]',g), key=g.dataset.key;
+  const upd=()=>{btn.disabled=ta.value.trim().length<8;}; ta.addEventListener('input',upd); upd();
+  if(prog.notes[key]) { ta.value=prog.notes[key]; upd(); }
+  btn.addEventListener('click',()=>{ prog.notes[key]=ta.value.trim(); save(); btn.textContent='\u2713 Festgehalten'; btn.disabled=true; ta.readOnly=true; task(g,'guess'); });
+});
+
+/* ================= QUIZ-BAUSTEIN ================= */
+const QUIZ={
+  e1:{type:'num',prompt:'Die Batterie liefert 12 V. Sie enth\u00e4lt sechs gleiche Zellen, die hintereinander (in Reihe) geschaltet sind. Welche Spannung liefert ungef\u00e4hr eine Zelle?',unit:'V',answer:2,tol:.15,
+    wrong:[{v:72,t:'Bei einer Reihenschaltung teilt sich die Gesamtspannung auf die Zellen auf; du musst also dividieren.'},{v:12,t:'12 V ist die Spannung aller sechs Zellen zusammen.'}],
+    hints:['In einer Reihenschaltung addieren sich die Spannungen der einzelnen Zellen zur Gesamtspannung.'],
+    solution:'12 V : 6 \u2248 2 V pro Zelle. Den genauen Wert berechnest du in Kapitel 6.'},
+  e2:{type:'mc',prompt:'Beim Betrieb flie\u00dfen Elektronen im Kreis: aus der Batterie heraus, durch den Anlasser und wieder hinein. Was wird dabei eigentlich verbraucht?',
+    options:['Die Elektronen','Stoffe in der Batterie, die miteinander reagieren','Das Kabel','Nichts, die Batterie h\u00e4lt ewig'],correct:1,
+    why:['Die Elektronen kommen wieder in der Batterie an; sie gehen nicht verloren.',null,'Kabel leiten nur und bleiben unver\u00e4ndert.','Jede Batterie ist irgendwann leer. Etwas muss sich also ver\u00e4ndern.'],
+    hints:['Eine Batterie ist irgendwann leer, obwohl die Elektronen im Kreis flie\u00dfen. Was k\u00f6nnte sich im Inneren ver\u00e4ndern?'],
+    solution:'Es werden Stoffe verbraucht, die miteinander reagieren. Welche das sind und wie sie reagieren, findest du in dieser Einheit heraus.'},
+  ab1:{type:'mc',prompt:'Welcher Stoff \u00fcberzieht nach dem Entladen beide Elektroden?',
+    options:[F('PbO2')+' (Blei(IV)-oxid)',F('PbSO4')+' (Bleisulfat)',F('Pb')+' (Blei)',F('H2SO4')+' (Schwefels\u00e4ure)'],correct:1,
+    why:['PbO\u2082 ist im geladenen Zustand nur am Pluspol vorhanden und wird beim Entladen verbraucht.',null,'Blei wird am Minuspol beim Entladen verbraucht.','Schwefels\u00e4ure ist der Elektrolyt; sie \u00fcberzieht keine Elektrode.'],
+    hints:['Der Belag ist auf beiden Elektroden derselbe wei\u00dfe Stoff. Er enth\u00e4lt Blei und stammt au\u00dferdem aus dem Elektrolyten, der Schwefels\u00e4ure.'],
+    solution:'Bleisulfat ('+F('PbSO4')+'). Es entsteht an beiden Elektroden: aus Blei am Minuspol und aus Blei(IV)-oxid am Pluspol.'},
+  el0:{type:'mc',prompt:'Beim Entladen entsteht an beiden Elektroden Bleisulfat. Welcher Elektrolyt kommt deshalb in Frage?',
+    options:['Natronlauge','W\u00e4ssrige Schwefels\u00e4ure','Salzs\u00e4ure','Destilliertes Wasser'],correct:1,
+    why:['Natronlauge enth\u00e4lt keine Sulfat-Ionen.',null,'Salzs\u00e4ure enth\u00e4lt Chlorid-, aber keine Sulfat-Ionen.','Reines Wasser leitet kaum und enth\u00e4lt keine Sulfat-Ionen.'],
+    hints:['Woher stammt der Sulfat-Teil im Bleisulfat? Welcher Elektrolyt enth\u00e4lt Sulfat-Ionen?'],
+    solution:'W\u00e4ssrige Schwefels\u00e4ure: Sie liefert die Sulfat-Ionen ('+F('SO4^2-')+') f\u00fcr das Bleisulfat.'},
+  el1:{type:'mc',prompt:'Erkl\u00e4re mit dem Modell: Warum nimmt die S\u00e4urekonzentration beim Entladen ab?',
+    options:[F('H^+')+'- und '+F('SO4^2-')+'-Ionen werden an den Elektroden verbraucht, und es entsteht Wasser.','Die S\u00e4ure verdunstet, weil sich der Akku erw\u00e4rmt.','Die Elektronen aus dem \u00e4u\u00dferen Stromkreis neutralisieren die S\u00e4ure.','Das Geh\u00e4use nimmt einen Teil der S\u00e4ure auf.'],correct:0,
+    why:[null,'Verdunstung erkl\u00e4rt den Effekt nicht; die Abnahme folgt aus der Reaktion selbst.','Elektronen flie\u00dfen durch Platten, Verbinder und Leitungen, nicht durch den Elektrolyten.','Das Geh\u00e4use ist s\u00e4urebest\u00e4ndig und reagiert nicht.'],
+    hints:['Vergleiche im Modell die Zahl der Ionen und der neu gebildeten Wassermolek\u00fcle zwischen \u201egeladen\u201c und \u201eentladen\u201c.'],
+    solution:F('H^+')+' und '+F('SO4^2-')+' werden verbraucht (das Sulfat bleibt als '+F('PbSO4')+' auf den Elektroden), und es entsteht Wasser. Weniger S\u00e4ure in mehr Wasser bedeutet eine geringere Konzentration.'},
+  el2:{type:'mc',prompt:'Gilt ein mit Standardpotentialen berechneter Wert exakt f\u00fcr einen Akku mit etwa 32 %iger Schwefels\u00e4ure?',
+    options:['Ja, die S\u00e4urekonzentration spielt f\u00fcr die Spannung keine Rolle.','Nein. Standardpotentiale gelten f\u00fcr Standardbedingungen (u. a. 1 mol/L); bei anderen Konzentrationen weicht die Spannung ab.','Nein, Standardpotentiale gelten nur f\u00fcr Reaktionen ohne Ionen.'],correct:1,
+    why:['Die Spannung h\u00e4ngt von den Konzentrationen der beteiligten Teilchen ab.',null,'Viele Standardpotentiale beschreiben gerade Reaktionen mit Ionen.'],
+    hints:['Wof\u00fcr steht das kleine Kreiszeichen in E\u00b0?'],
+    solution:'Nein. E\u00b0 bezieht sich auf Standardbedingungen (25 \u00b0C, 1013 hPa, 1 mol/L). Ein echter Akku mit 32 %iger S\u00e4ure liefert daher eine etwas andere Spannung.'},
+  tr1:{type:'mc',prompt:'Vergleiche die Oxidationszahlen. Wo werden beim Entladen Elektronen abgegeben (Oxidation)?',
+    options:['An der Blei-Elektrode: Pb geht von 0 auf +II.','An der Blei(IV)-oxid-Elektrode: Pb geht von +IV auf +II.','An beiden Elektroden gleicherma\u00dfen.'],correct:0,
+    why:[null,'Die Oxidationszahl sinkt hier. Eine Abnahme bedeutet Elektronenaufnahme, also Reduktion.','An einer Elektrode steigt die Oxidationszahl, an der anderen sinkt sie.'],
+    hints:['Oxidation bedeutet Elektronenabgabe. Dabei steigt die Oxidationszahl.'],
+    solution:'An der Blei-Elektrode steigt die Oxidationszahl von 0 auf +II: Blei wird oxidiert und gibt 2 Elektronen ab. An der PbO\u2082-Elektrode sinkt sie von +IV auf +II: Reduktion, 2 Elektronen werden aufgenommen.'},
+  ge1:{type:'mc',prompt:'Bevor du addierst: Musst du eine Teilgleichung noch mit einem Faktor multiplizieren?',
+    options:['Ja, die Anodengleichung muss mit 2 multipliziert werden.','Nein, an beiden Elektroden werden gleich viele Elektronen \u00fcbertragen.','Ja, die Kathodengleichung muss mit 4 multipliziert werden, wegen 4 H\u207a.'],correct:1,
+    why:['Die Anode gibt bereits 2 e\u207b ab, genau so viele, wie die Kathode aufnimmt.',null,'Der Faktor richtet sich nach der Zahl der Elektronen, nicht nach der Zahl der H\u207a-Ionen.'],
+    hints:['Abgegebene und aufgenommene Elektronen m\u00fcssen gleich viele sein. Z\u00e4hle die Elektronen in beiden Teilgleichungen.'],
+    solution:'Nein. Die Anode gibt 2 e\u207b ab, die Kathode nimmt 2 e\u207b auf. Die Gleichungen k\u00f6nnen direkt addiert werden.'},
+  sp1:{type:'mc',prompt:'Welches Redoxpaar bildet beim Entladen die Kathode (Pluspol)?',
+    options:[F('PbO2')+'/'+F('PbSO4')+' mit E\u00b0 = +1,69 V',F('PbSO4')+'/'+F('Pb')+' mit E\u00b0 = \u22120,36 V'],correct:0,
+    why:[null,'An diesem Paar wird Blei oxidiert; es ist die Anode.'],
+    hints:['An der Kathode findet die Reduktion statt. Welches Redoxpaar hat die gr\u00f6\u00dfere Tendenz, Elektronen aufzunehmen, also das h\u00f6here Reduktionspotential?'],
+    solution:F('PbO2')+'/'+F('PbSO4')+': Es hat das h\u00f6here Reduktionspotential, wird reduziert und ist die Kathode. '+F('PbSO4')+'/'+F('Pb')+' ist die Anode.',
+    onDone:()=>ladder.show(1)},
+  sp0:{type:'mc',prompt:'Mit welcher Formel berechnet man die Standardzellspannung, wenn beide Werte als Reduktionspotentiale aus der Tabelle eingesetzt werden?',
+    options:['U\u00b0 = E\u00b0(Kathode) \u2212 E\u00b0(Anode)','U\u00b0 = E\u00b0(Anode) \u2212 E\u00b0(Kathode)','U\u00b0 = E\u00b0(Kathode) + E\u00b0(Anode)'],correct:0,
+    why:[null,'Damit erh\u00e4ltst du f\u00fcr eine freiwillig ablaufende Reaktion einen negativen Wert.','An der Anode l\u00e4uft die Umkehrung der tabellierten Reduktion ab. Das muss sich in der Rechnung zeigen.'],
+    hints:['Die Spannung entspricht dem Abstand der beiden Potentiale auf der Skala. Sie soll f\u00fcr eine freiwillig ablaufende Reaktion positiv sein.'],
+    solution:'U\u00b0 = E\u00b0(Kathode) \u2212 E\u00b0(Anode). Das Anodenpotential wird abgezogen, weil an der Anode die Oxidation, also die Umkehrung der tabellierten Reduktion, abl\u00e4uft.'},
+  sp2:{type:'num',prompt:'Berechne jetzt die Standardzellspannung U\u00b0 des Bleiakkus.',unit:'V',answer:2.05,tol:.006,
+    wrong:[{v:1.33,t:'Du hast 1,69 V + (\u22120,36 V) gerechnet. Das Anodenpotential wird aber subtrahiert: 1,69 V \u2212 (\u22120,36 V).'},{v:-2.05,t:'Kathode und Anode sind vertauscht. Rechne E\u00b0(Kathode) \u2212 E\u00b0(Anode).'},{v:-1.33,t:'Achte auf die Formel U\u00b0 = E\u00b0(Kathode) \u2212 E\u00b0(Anode) und auf das doppelte Minus.'}],
+    hints:['Setze beide Werte mit Vorzeichen ein: U\u00b0 = 1,69 V \u2212 (\u2026 V).','Minus mal minus ergibt plus: 1,69 V \u2212 (\u22120,36 V) = 1,69 V + 0,36 V.'],
+    solution:'U\u00b0 = 1,69 V \u2212 (\u22120,36 V) = 2,05 V',
+    onDone:()=>{ $('#spResult').hidden=false; ladder.show(2); }},
+  sp4:{type:'mc',prompt:'Erkl\u00e4re: Warum wird das Potential der Anode abgezogen und nicht addiert?',
+    options:['Weil beide Werte Reduktionspotentiale sind, an der Anode aber die Oxidation abl\u00e4uft.','Weil die Anode immer ein negatives Potential hat.','Weil die Spannung kleiner sein muss als das gr\u00f6\u00dfte Potential.','Weil die Anode aus Blei besteht.'],correct:0,
+    why:[null,'Auch Anoden k\u00f6nnen positive Standardpotentiale haben; das Vorzeichen ist nicht der Grund.','Hier ist die Zellspannung sogar gr\u00f6\u00dfer als beide Einzelwerte.','Das Material allein erkl\u00e4rt die Rechenregel nicht.'],
+    hints:['Was genau ist in der Tabelle angegeben: das Potential f\u00fcr die Reduktion oder f\u00fcr die Oxidation?'],
+    solution:'Die Tabelle enth\u00e4lt Reduktionspotentiale. An der Anode l\u00e4uft aber die Umkehrung, die Oxidation. Deshalb geht ihr Potential mit umgekehrtem Vorzeichen ein, also wird es subtrahiert.'},
+  sp3:{type:'num',prompt:'Welche Standardspannung liefern sechs Zellen in Reihe?',unit:'V',answer:12.3,tol:.051,
+    wrong:[{v:2.05,t:'Das ist die Spannung einer Zelle. In Reihe addieren sich die Zellspannungen.'}],
+    hints:['In einer Reihenschaltung addieren sich die Spannungen der einzelnen Zellen.'],
+    solution:'6 \u00d7 2,05 V = 12,3 V. Deshalb spricht man von einer \u201e12-V-Batterie\u201c.'},
+  t1:{type:'mc',prompt:'Woraus besteht im geladenen Bleiakku die Elektrode am Minuspol?',
+    options:['Blei(IV)-oxid ('+F('PbO2')+')','Blei ('+F('Pb')+')','Bleisulfat ('+F('PbSO4')+')','Graphit'],correct:1,
+    why:['PbO\u2082 bildet den Pluspol.',null,'PbSO\u2084 entsteht erst beim Entladen.','Graphit kommt im Bleiakku als Elektrode nicht vor.'],
+    hints:['Am Minuspol werden beim Entladen Elektronen abgegeben. Welcher Stoff kann oxidiert werden?'],
+    solution:'Blei ('+F('Pb')+'). Es wird beim Entladen zu '+F('PbSO4')+' oxidiert (0 \u2192 +II).'},
+  t2:{type:'mc',prompt:'Welcher Elektrolyt wird im Bleiakku verwendet, und wie ver\u00e4ndert er sich beim Entladen?',
+    options:['Schwefels\u00e4ure; ihre Konzentration steigt.','Schwefels\u00e4ure; ihre Konzentration sinkt.','Salzs\u00e4ure; ihre Konzentration sinkt.','Natronlauge; ihre Konzentration bleibt gleich.'],correct:1,
+    why:['Beim Entladen wird S\u00e4ure verbraucht, nicht gebildet.',null,'Salzs\u00e4ure enth\u00e4lt keine Sulfat-Ionen.','Eine Lauge liefert keine Sulfat-Ionen.'],
+    hints:['An beiden Elektroden entsteht ein Sulfat, und in der Gesamtreaktion entsteht Wasser.'],
+    solution:'W\u00e4ssrige Schwefels\u00e4ure, geladen etwa 32 %ig. Beim Entladen sinkt ihre Konzentration.'},
+  t3:{type:'mc',prompt:'Welche Gleichung beschreibt die Entladereaktion an der Kathode (Pluspol)?',
+    options:[F('PbO2 + 4H^+ + SO4^2- + 2e^- -> PbSO4 + 2H2O'),F('Pb + SO4^2- -> PbSO4 + 2e^-'),F('PbO2 + 2H^+ + SO4^2- + 2e^- -> PbSO4 + H2O'),F('PbSO4 + 2H2O -> PbO2 + 4H^+ + SO4^2- + 2e^-')],correct:0,
+    why:[null,'Das ist die Oxidation an der Anode.','Pr\u00fcfe die Sauerstoffbilanz: Links stehen 6 O, rechts nur 5.','Das ist die Umkehrung; sie l\u00e4uft beim Laden ab.'],
+    hints:['An der Kathode findet die Reduktion statt: Die Elektronen stehen links. Pr\u00fcfe au\u00dferdem die Sauerstoffbilanz.'],
+    solution:F('PbO2 + 4H^+ + SO4^2- + 2e^- -> PbSO4 + 2H2O')},
+  t4:{type:'mc',prompt:'Welche Teilchen werden in der Gesamtreaktion gek\u00fcrzt?',
+    options:['Die Elektronen','Die Wassermolek\u00fcle','Das Bleisulfat','Die H\u207a-Ionen'],correct:0,
+    why:[null,'Wasser entsteht nur an der Kathode und bleibt stehen.','Bleisulfat entsteht an beiden Elektroden; es wird zusammengefasst, nicht gek\u00fcrzt.','H\u207a kommen nur auf der Eduktseite vor.'],
+    hints:['Gek\u00fcrzt wird, was auf beiden Seiten in gleicher Anzahl vorkommt.'],
+    solution:'Die Elektronen: 2 e\u207b werden an der Anode abgegeben und an der Kathode aufgenommen. Sie tauchen in der Gesamtreaktion nicht mehr auf.'},
+  t5:{type:'mc',prompt:'Welche Stoffgleichung beschreibt die Gesamtreaktion beim Entladen?',
+    options:[F('Pb + PbO2 + 2H2SO4 -> 2PbSO4 + 2H2O'),F('Pb + PbO2 + H2SO4 -> 2PbSO4 + H2O'),F('2PbSO4 + 2H2O -> Pb + PbO2 + 2H2SO4'),F('Pb + PbO2 + 2H2SO4 + 2e^- -> 2PbSO4 + 2H2O')],correct:0,
+    why:[null,'Z\u00e4hle die Sulfatgruppen: rechts 2, links nur 1.','Das ist die Ladereaktion.','In der Gesamtgleichung k\u00fcrzen sich die Elektronen heraus.'],
+    hints:['In der Gesamtgleichung kommen keine Elektronen mehr vor. Pr\u00fcfe die Bilanz f\u00fcr Pb, S, O und H.'],
+    solution:F('Pb + PbO2 + 2H2SO4 -> 2PbSO4 + 2H2O')},
+  t6:{type:'num',prompt:'Berechne die Standardzellspannung U\u00b0. Gegeben: E\u00b0('+F('PbO2')+'/'+F('PbSO4')+') = +1,69 V; E\u00b0('+F('PbSO4')+'/'+F('Pb')+') = \u22120,36 V.',unit:'V',answer:2.05,tol:.006,
+    wrong:[{v:1.33,t:'Das Anodenpotential wird subtrahiert, nicht addiert.'},{v:-2.05,t:'Kathode und Anode sind vertauscht.'}],
+    hints:['U\u00b0 = E\u00b0(Kathode) \u2212 E\u00b0(Anode). Welches Paar ist die Kathode?'],
+    solution:'U\u00b0 = 1,69 V \u2212 (\u22120,36 V) = 2,05 V'},
+  t7:{type:'mc',prompt:'Ein Akku mit 32 %iger S\u00e4ure liefert nicht genau die berechneten 2,05 V. Warum?',
+    options:['Weil im Akku keine Standardbedingungen herrschen.','Weil die Tabelle falsch ist.','Weil Separatoren die Spannung verringern.','Weil die Elektronen im Draht Energie verlieren.'],correct:0,
+    why:[null,'Die Tabellenwerte gelten nur f\u00fcr ihre festgelegten Bedingungen.','Separatoren trennen die Platten; sie bestimmen nicht die Zellspannung.','Das betrifft die Spannung am Verbraucher, nicht die berechnete Zellspannung.'],
+    hints:['F\u00fcr welche Bedingungen gelten die E\u00b0-Werte?'],
+    solution:'Standardpotentiale gelten f\u00fcr Standardbedingungen (u. a. 1 mol/L). Die S\u00e4ure im Akku hat eine andere Konzentration, deshalb weicht die Spannung ab.'}
+};
+const testIds=['t1','t2','t3','t4','t5','t6','t7']; const testState={};
+function updateScore(){
+  const ok=testIds.filter(i=>testState[i]==='ok').length, sol=testIds.filter(i=>testState[i]==='sol').length;
+  $('#score').textContent=`Ohne L\u00f6sungshilfe richtig: ${ok} von 7`+(sol?` \u00b7 mit L\u00f6sung: ${sol}`:'');
+  $('#finalScore').textContent=`Du hast ${ok} von 7 Fragen ohne L\u00f6sungshilfe richtig beantwortet`+(sol?` und dir bei ${sol} Frage${sol>1?'n':''} die L\u00f6sung angesehen.`:'.');
+}
+function hintMachine(btnHint,btnSol,box,hints){
+  let n=0;
+  btnHint.addEventListener('click',()=>{ if(n>=hints.length) return;
+    const p=document.createElement('p'); p.className='reveal'; p.innerHTML=`<span class="lbl">Hinweis${hints.length>1?' '+(n+1):''}</span>${hints[n]}`; box.appendChild(p); renderFormulas(p); n++;
+    btnSol.disabled=false; btnSol.removeAttribute('title');
+    if(n>=hints.length){btnHint.disabled=true;btnHint.textContent='Alle Hinweise gezeigt';} else btnHint.textContent='Weiterer Hinweis'; });
+  return ()=>n;
+}
+function mountQuiz(el,id,onDone){
+  const c=QUIZ[id]; if(!c) return;
+  let h=`<p class="qp" id="${id}-p">${c.prompt}</p>`;
+  if(c.type==='mc') h+=`<fieldset aria-labelledby="${id}-p">`+c.options.map((o,i)=>`<label class="opt"><input type="radio" name="${id}" value="${i}"><span>${o}</span></label>`).join('')+`</fieldset>`;
+  else h+=`<div class="numin"><label for="${id}-in" class="small">Ergebnis:</label><input id="${id}-in" inputmode="decimal" autocomplete="off" placeholder="z. B. 1,23"><span>${c.unit||''}</span></div>`;
+  h+=`<div class="row"><button class="btn primary" data-a="check">Pr\u00fcfen</button><button class="btn hint" data-a="hint">Hinweis</button><button class="btn" data-a="sol" disabled title="Zuerst einen Hinweis ansehen">L\u00f6sung zeigen</button></div><div class="fb" role="status" aria-live="polite"></div><div class="hints stack" style="gap:.5rem"></div><div class="solbox"></div>`;
+  el.innerHTML=h;
+  const fb=$('.fb',el), solBtn=$('[data-a="sol"]',el);
+  const hintsUsed=hintMachine($('[data-a="hint"]',el),solBtn,$('.hints',el),c.hints);
+  let finished=false;
+  const finish=how=>{ if(testIds.includes(id)&&!testState[id]){testState[id]=how;updateScore();} if(finished) return; finished=true; if(c.onDone) c.onDone(); if(onDone) onDone(); };
+  const setFb=(cls,txt)=>{fb.className='fb '+cls;fb.innerHTML=txt;};
+  $('[data-a="check"]',el).addEventListener('click',()=>{
+    if(c.type==='mc'){
+      const sel=$(`input[name="${id}"]:checked`,el); $$('.opt',el).forEach(o=>o.classList.remove('is-ok','is-bad'));
+      if(!sel){setFb('info','W\u00e4hle zuerst eine Antwort aus.');return;}
+      const v=+sel.value;
+      if(v===c.correct){sel.closest('.opt').classList.add('is-ok');setFb('ok','Richtig.');finish('ok');}
+      else{sel.closest('.opt').classList.add('is-bad');setFb('bad','Noch nicht. '+(c.why&&c.why[v]?c.why[v]:'')+(hintsUsed()?'':' Hol dir einen Hinweis.'));}
+    } else {
+      const inp=$('input',el), v=parseNum(inp.value); inp.classList.remove('is-ok','is-bad');
+      if(isNaN(v)){setFb('info','Gib eine Zahl ein, z. B. 1,23.');return;}
+      if(Math.abs(v-c.answer)<=c.tol){inp.classList.add('is-ok');setFb('ok','Richtig: '+String(c.answer).replace('.',',')+' '+(c.unit||'')+'.');finish('ok');}
+      else{inp.classList.add('is-bad');const w=(c.wrong||[]).find(w=>Math.abs(w.v-v)<.006);setFb('bad','Noch nicht. '+(w?w.t:'Pr\u00fcfe deine Rechnung.')+(hintsUsed()?'':' Hol dir einen Hinweis.'));}
+    }
+  });
+  solBtn.addEventListener('click',()=>{
+    $('.solbox',el).innerHTML=`<p class="reveal sol"><span class="lbl">L\u00f6sung</span>${c.solution}</p>`; solBtn.disabled=true;
+    if(c.type==='mc') $$('.opt',el).forEach((o,i)=>{ if(i===c.correct){o.classList.add('is-ok'); $('input',o).checked=true;} });
+    else { $('input',el).value=String(c.answer).replace('.',','); }
+    finish('sol');
+  });
+}
+$$('.quiz[data-q]').forEach(el=>mountQuiz(el,el.dataset.q,()=>task(el,'q:'+el.dataset.q)));
+
+/* Generische Mehrfeld-Aufgabe (Koeffizienten, Oxidationszahlen) */
+function fieldTask(prefix,fields,opts){
+  const fb=$('#'+prefix+'Fb');
+  const used=hintMachine($('#'+prefix+'Hint'),$('#'+prefix+'Sol'),$('#'+prefix+'Hints'),opts.hints);
+  let done=false;
+  const finish=()=>{ if(done) return; done=true; if(opts.onDone) opts.onDone(); task($('#'+prefix+'Check'),'ft:'+prefix); };
+  $('#'+prefix+'Check').addEventListener('click',()=>{
+    let ok=0; const wrong=[];
+    fields.forEach(f=>{const el=$('#'+f.id); el.classList.remove('is-ok','is-bad'); if(f.test(el.value)){ok++;el.classList.add('is-ok');} else {el.classList.add('is-bad'); if(f.msg) wrong.push(f.msg);} });
+    if(ok===fields.length){fb.className='fb ok';fb.innerHTML=opts.okText;finish();}
+    else{fb.className='fb bad';fb.innerHTML=(fields.length>1?`${ok} von ${fields.length} richtig. `:'Noch nicht. ')+wrong.join(' ')+(used()?'':' Hol dir einen Hinweis.');}
+  });
+  $('#'+prefix+'Sol').addEventListener('click',()=>{ fields.forEach(f=>{$('#'+f.id).value=f.sol;}); $('#'+prefix+'Check').click(); $('#'+prefix+'Sol').disabled=true; });
+}
+
+/* ================= KAPITEL 0 ================= */
+(function(){
+  let h='';
+  for(let i=0;i<6;i++){const x=24+i*54;
+    h+=`<rect x="${x}" y="58" width="48" height="96" rx="4" class="c-acid"/><rect x="${x+8}" y="66" width="10" height="80" rx="1" class="c-pb"/><rect x="${x+30}" y="66" width="10" height="80" rx="1" class="c-pbo2"/><text x="${x+24}" y="176" text-anchor="middle" class="c-txt-m">Zelle ${i+1}</text>`;
+    if(i<5) h+=`<path d="M${x+35} 66 V52 H${x+67} V66" class="c-wire" style="stroke-width:2.5"/>`;
+  }
+  h+=`<path d="M37 66 V44" class="c-wire" style="stroke-width:2.5"/><path d="M329 66 V44" class="c-wire" style="stroke-width:2.5"/>`;
+  $('#serCells').innerHTML=h;
+})();
+
+/* ================= KAPITEL 1: WERKSTATT ================= */
+const PARTS={
+  gehaeuse:{name:'Geh\u00e4use',aria:'Beh\u00e4lter',sw:'var(--surface-2)',txt:'S\u00e4urebest\u00e4ndiger, elektrisch isolierender Beh\u00e4lter. Er nimmt Plattensatz und Elektrolyt auf. In einer Starterbatterie sitzen sechs solcher Zellen nebeneinander.'},
+  pb:{name:'Bleiplatten (Pb)',aria:'graue Platten',sw:'var(--pb)',txt:'Graue Platten aus metallischem Blei, meist als por\u00f6ser \u201eBleischwamm\u201c mit gro\u00dfer Oberfl\u00e4che.'},
+  pbo2:{name:'Blei(IV)-oxid-Platten (PbO\u2082)',aria:'dunkelbraune Platten',sw:'var(--pbo2)',txt:'Dunkelbraune Platten, deren wirksames Material Blei(IV)-oxid ('+F('PbO2')+') ist.'},
+  sep:{name:'Separatoren',aria:'gestrichelte W\u00e4nde zwischen den Platten',sw:'var(--sep)',txt:'Por\u00f6se, elektrisch nicht leitende Trennw\u00e4nde. Sie verhindern, dass sich benachbarte Platten ber\u00fchren (Kurzschluss), lassen aber Ionen hindurch.'},
+  verb:{name:'Verbinder',aria:'Stege oberhalb der Platten',sw:'var(--case)',txt:'Bleistege, die gleichartige Platten leitend verbinden und zu den Polen f\u00fchren. Mehrere parallele Platten ergeben eine gr\u00f6\u00dfere wirksame Fl\u00e4che.'},
+  elektrolyt:{name:'Elektrolyt (Schwefels\u00e4ure)',aria:'Fl\u00fcssigkeit',sw:'var(--acid)',txt:'Verd\u00fcnnte Schwefels\u00e4ure. Sie enth\u00e4lt Ionen, die zwischen den Platten wandern k\u00f6nnen. \u00c4tzend!'},
+  pole:{name:'Pole (\u2212 und +)',aria:'Anschl\u00fcsse auf dem Deckel',sw:'linear-gradient(90deg,var(--minus) 50%,var(--plus) 50%)',txt:'Anschl\u00fcsse f\u00fcr den \u00e4u\u00dferen Stromkreis: der Minuspol (\u2212) und der Pluspol (+).'},
+  lampe:{name:'Lampe',aria:'Lampe',sw:'var(--electron)',txt:'Ein Verbraucher: Er wandelt elektrische Energie in Licht und W\u00e4rme um. Im Auto w\u00e4re das zum Beispiel der Anlasser.'},
+  kabel:{name:'Leitungen mit Schalter',aria:'Leitungen',sw:'var(--case)',txt:'Metallische Leitungen verbinden die Pole mit dem Verbraucher. Der Schalter \u00f6ffnet und schlie\u00dft den Stromkreis.'}
+};
+const ZS=[
+  {need:['pole'],q:'\u00dcber welche Bauteile wird der Akku an einen Stromkreis angeschlossen? Klicke sie im Schema an, um sie auszubauen.',hints:['Sie sitzen ganz oben und ragen aus dem Deckel heraus.','Klicke auf die farbigen Anschl\u00fcsse mit \u2212 und +.']},
+  {need:['verb'],q:'Unter dem Deckel stehen mehrere Platten der gleichen Sorte. Welches Bauteil verbindet sie leitend miteinander und mit den Anschl\u00fcssen?',hints:['Suche direkt oberhalb der Platten.','Es sind die waagerechten Stege \u00fcber den Platten.']},
+  {need:['elektrolyt'],q:'Bevor du die Platten herausziehen kannst, muss etwas abgelassen werden. Was?',hints:['Die Platten stehen in etwas.','Klicke auf die hellblaue Fl\u00fcssigkeit.']},
+  {need:['sep'],q:'Welche Bauteile sorgen daf\u00fcr, dass sich benachbarte Platten nicht ber\u00fchren?',hints:['Sie stehen zwischen den Platten.','Es sind die d\u00fcnnen, gestrichelten W\u00e4nde.']},
+  {need:['pb','pbo2'],q:'\u00dcbrig sind zwei Plattensorten: graue und dunkelbraune. Baue beide aus und lies, woraus sie bestehen.',hints:['Klicke nacheinander auf eine graue und auf eine braune Platte.']},
+  {need:['gehaeuse'],q:'Was h\u00e4lt alles zusammen und bleibt jetzt noch \u00fcbrig?',hints:['Klicke auf den Beh\u00e4lter.']}
+];
+const BS=[
+  {type:'parts',need:['gehaeuse'],q:'Womit beginnst du? W\u00e4hle in der Ablage das Teil, das allem Halt gibt und sp\u00e4ter die S\u00e4ure aufnimmt.',hints:['Es umschlie\u00dft alle anderen Teile.','W\u00e4hle \u201eGeh\u00e4use\u201c.']},
+  {type:'parts',need:['pb','pbo2'],q:'Eine Zelle braucht zwei verschiedene Elektrodenmaterialien. Welche Teile sind das? Setze beide ein.',hints:['Beim Zerlegen hast du zwei Plattensorten ausgebaut.','W\u00e4hle die Bleiplatten und die Blei(IV)-oxid-Platten.']},
+  {type:'parts',need:['sep'],q:'Die Platten stehen jetzt dicht nebeneinander. Was w\u00fcrde passieren, wenn sich eine graue und eine braune Platte ber\u00fchren? Setze das Teil ein, das das verhindert.',hints:['Bei Ber\u00fchrung w\u00fcrden Elektronen direkt von Platte zu Platte flie\u00dfen und nicht durch den Verbraucher (Kurzschluss).','W\u00e4hle die Separatoren.']},
+  {type:'parts',need:['verb'],q:'Wie gelangen die Elektronen aller gleichartigen Platten gemeinsam zu einem Anschluss?',hints:['Gleichartige Platten m\u00fcssen leitend miteinander verbunden werden.','W\u00e4hle die Verbinder.']},
+  {type:'parts',need:['elektrolyt'],q:'Auch im Inneren der Zelle muss Ladung von Platte zu Platte transportiert werden. Womit f\u00fcllst du die Zelle?',hints:['Zwischen den Platten gibt es keinen Draht. Ladung kann dort nur von wandernden Ionen getragen werden.','W\u00e4hle den Elektrolyten.']},
+  {type:'parts',need:['pole'],q:'Jetzt fehlen die Anschl\u00fcsse auf dem Deckel. W\u00e4hle sie aus.',hints:['W\u00e4hle \u201ePole\u201c in der Ablage.']},
+  {type:'parts',need:['lampe','kabel'],q:'Die Zelle ist fertig. Was brauchst du au\u00dferhalb des Akkus, damit eine Lampe leuchten kann? Setze beides ein.',hints:['Ein Stromkreis braucht einen Verbraucher und eine leitende Verbindung zu beiden Polen.','W\u00e4hle \u201eLampe\u201c und \u201eLeitungen mit Schalter\u201c.']},
+  {type:'quiz',id:'wPred',q:'Bevor du den Schalter schlie\u00dft: Vermute, in welche Richtung die Elektronen durch den Draht flie\u00dfen werden.',hints:[]},
+  {type:'switch',q:'Schlie\u00dfe den Schalter und beobachte genau, was im Draht und zwischen den Platten passiert.',hints:['Klicke auf \u201eSchalter schlie\u00dfen\u201c.']},
+  {type:'quiz',id:'wObs1',q:'Beobachte die Teilchen zwischen den Platten.',hints:[]},
+  {type:'quiz',id:'wObs2',q:'Lass den Akku eine Weile laufen und beobachte die Platten und den Ladezustand.',hints:[]}
+];
+Object.assign(QUIZ,{
+  wPred:{type:'mc',prompt:'In welche Richtung flie\u00dfen die Elektronen im \u00e4u\u00dferen Stromkreis?',
+    options:['Vom Minuspol \u00fcber die Lampe zum Pluspol','Vom Pluspol \u00fcber die Lampe zum Minuspol','Sie pendeln hin und her'],correct:0,
+    why:[null,'Das ist die \u201etechnische Stromrichtung\u201c, eine historische Festlegung. Elektronen flie\u00dfen umgekehrt.','Bei einer Batterie flie\u00dft Gleichstrom, also in eine Richtung.'],
+    hints:['Elektronen sind negativ geladen. Am Minuspol herrscht ein Elektronen\u00fcberschuss, am Pluspol ein Mangel.'],
+    solution:'Vom Minuspol \u00fcber die Lampe zum Pluspol. Die technische Stromrichtung (+ nach \u2212) ist dem entgegengesetzt festgelegt.'},
+  wObs1:{type:'mc',prompt:'Welche Ionen wandern zu den dunkelbraunen PbO\u2082-Platten (Pluspol)?',
+    options:['Die '+F('H^+')+'-Ionen (gr\u00fcne Kreise)','Die '+F('SO4^2-')+'-Ionen (violette Rauten)','Die Elektronen'],correct:0,
+    why:[null,'Schau noch einmal hin: Die Rauten wandern zu den grauen Bleiplatten.','Elektronen flie\u00dfen nur durch Platten, Verbinder und Draht, nicht durch den Elektrolyten.'],
+    hints:['Achte nur auf die Teilchen, die sich auf die dunkelbraunen Platten zubewegen. Welche Form haben sie?'],
+    solution:'Die '+F('H^+')+'-Ionen wandern zum Pluspol, die '+F('SO4^2-')+'-Ionen zum Minuspol. So bleibt der Stromkreis auch im Inneren geschlossen.'},
+  wObs2:{type:'mc',prompt:'Was ver\u00e4ndert sich, w\u00e4hrend die Lampe leuchtet?',
+    options:['Beide Plattensorten bekommen einen wei\u00dfen Belag, und der Ladezustand sinkt.','Nur die grauen Bleiplatten ver\u00e4ndern sich.','Nichts, nur die Elektronen bewegen sich.'],correct:0,
+    why:[null,'Schau dir auch die dunkelbraunen Platten genau an.','Achte auf die Platten und die Anzeige \u201eLadezustand\u201c.'],
+    hints:['Achte auf die wei\u00dfen Punkte auf beiden Plattensorten.'],
+    solution:'Beide Plattensorten werden mit einem wei\u00dfen Stoff \u00fcberzogen, und der Akku entl\u00e4dt sich. Welcher Stoff das ist, kl\u00e4rst du in Kapitel 2.'}
+});
+
+const W=(function(){
+  const S={};
+  const POS=[206,276,346,416], PW=18, PY=205, PH=195, SEPX=[247,317,387];
+  const svg=$('#wsSvg');
+  function fresh(){ Object.assign(S,{placed:{gehaeuse:1,sep:1,verb:1,elektrolyt:1,pole:1,lampe:0,kabel:0},groups:{A:'pb',B:'pbo2'},mode:'zerlegen',k:0,got:new Set(),q:1,sw:false,paused:false,hint:0,polAsk:false,info:null,quizDone:{},finished:false}); }
+  fresh();
+  const has=p=> p==='pb'||p==='pbo2' ? (S.groups.A===p||S.groups.B===p) : !!S.placed[p];
+  const flowing=()=>S.placed.kabel&&S.placed.lampe&&S.placed.pole&&S.placed.elektrolyt&&S.sw&&S.q>0;
+  const minusL=()=>S.groups.A==='pb';
+  const step=()=>S.mode==='zerlegen'?ZS[S.k]:BS[S.k];
+  function fb(cls,html){ const e=$('#wsFb'); e.className='fb '+({bad:'bad',ok:'ok',hint:'hintfb'}[cls]||'info'); e.innerHTML=html; }
+  function remove(p){ if(p==='pb'||p==='pbo2'){ if(S.groups.A===p)S.groups.A=null; if(S.groups.B===p)S.groups.B=null; } else S.placed[p]=0; }
+  function install(p){ if(p==='pb'||p==='pbo2'){ if(!S.groups.A)S.groups.A=p; else S.groups.B=p; } else S.placed[p]=1; }
+  function nextStep(){ S.k++; S.got=new Set(); S.hint=0;
+    if(S.mode==='zerlegen'&&S.k>=ZS.length){ S.mode='bauen'; S.k=0; S.q=1; fb('ok','Alles ausgebaut. Jetzt setzt du den Akku wieder zusammen. W\u00e4hle dazu Teile aus der Ablage.'); }
+  }
+  const ART={gehaeuse:'das Geh\u00e4use',pb:'eine Bleiplatte',pbo2:'eine Blei(IV)-oxid-Platte',sep:'ein Separator',verb:'ein Verbinder',elektrolyt:'der Elektrolyt',pole:'ein Pol',lampe:'die Lampe',kabel:'eine Leitung'};
+  function whyNotRemove(p){
+    if(p==='verb'&&S.placed.pole) return 'Die Verbinder tragen noch die Pole.';
+    if(['pb','pbo2','sep'].includes(p)){ if(S.placed.elektrolyt) return 'Die Platten stehen noch in der S\u00e4ure.'; if(S.placed.verb) return 'Die Platten h\u00e4ngen noch an den Verbindern.'; }
+    if(p==='gehaeuse') return 'Das Geh\u00e4use kommt ganz zum Schluss heraus.';
+    return 'Es passt nicht zur aktuellen Leitfrage.';
+  }
+  const EARLY={gehaeuse:'',pb:'Ohne Geh\u00e4use haben die Platten keinen Halt.',pbo2:'Ohne Geh\u00e4use haben die Platten keinen Halt.',
+    sep:'Separatoren geh\u00f6ren zwischen die Platten. Daf\u00fcr m\u00fcssen zuerst die Platten stehen.',
+    verb:'Der Verbinder braucht Platten, die er verbinden kann.',
+    elektrolyt:'F\u00fclle die S\u00e4ure erst ein, wenn der Plattensatz fertig ist.',
+    pole:'Die Anschl\u00fcsse kommen zum Schluss auf den Deckel. Erst muss die Zelle innen fertig sein.',
+    lampe:'Die Lampe geh\u00f6rt zum \u00e4u\u00dferen Stromkreis. Zuerst muss die Zelle selbst fertig sein.',
+    kabel:'Die Leitungen geh\u00f6ren zum \u00e4u\u00dferen Stromkreis. Zuerst muss die Zelle selbst fertig sein.'};
+  function clickPart(p){
+    if(S.mode!=='zerlegen'){ S.info=p; render(); return; }
+    const st=step();
+    if(st.need.includes(p)&&!S.got.has(p)){
+      remove(p); S.got.add(p); S.info=p;
+      fb('ok',`Richtig: <strong>${PARTS[p].name}</strong> ausgebaut.`);
+      if(S.got.size>=st.need.length) nextStep();
+    } else fb('bad',`Das ist ${ART[p]}. ${whyNotRemove(p)}`);
+    render();
+  }
+  function choose(p){
+    const st=step(); if(S.mode!=='bauen'||st.type!=='parts') return;
+    S.info=null;
+    if(st.need.includes(p)&&!has(p)){
+      if(p==='pole'){ S.polAsk=true; fb('info',''); render(); return; }
+      install(p); S.got.add(p); fb('ok',`<strong>${PARTS[p].name}</strong> eingebaut.`); S.info=p;
+      if(st.need.every(has)) nextStep();
+    } else {
+      if(p==='verb'&&has('pb')&&has('pbo2')&&!has('sep')) fb('bad','<strong>Kurzschlussgefahr:</strong> Ohne Separatoren k\u00f6nnten sich graue und braune Platten ber\u00fchren. Die Elektronen w\u00fcrden dann direkt \u00fcbertreten, statt durch den Verbraucher zu flie\u00dfen.');
+      else fb('bad',EARLY[p]||'Das passt nicht zur aktuellen Leitfrage.');
+    }
+    render();
+  }
+  function polarity(mat){
+    if(mat==='pb'){ install('pole'); S.polAsk=false; S.info='pole';
+      fb('ok','Richtig: Metallisches Blei kann Elektronen abgeben. Am Anschluss der Bleiplatten entsteht ein Elektronen\u00fcberschuss, also der <strong>Minuspol</strong>. PbO\u2082 enth\u00e4lt Blei in hoher Oxidationsstufe und kann Elektronen aufnehmen: Pluspol.');
+      nextStep(); }
+    else fb('bad','Nicht ganz. Im PbO\u2082 ist Blei schon stark oxidiert (Oxidationszahl +IV). Es kann Elektronen eher aufnehmen als abgeben. Am Minuspol m\u00fcssen aber Elektronen abgegeben werden. Versuche es noch einmal.');
+    render();
+  }
+  function quizFinished(id){ S.quizDone[id]=true; if(step()&&step().id===id){ nextStep(); } if(S.k>=BS.length){ finishAll(); } render(); }
+  function finishAll(){ if(S.finished) return; S.finished=true; $('#wsModel').hidden=false; fb('ok','Sehr gut beobachtet! Du hast den Akku zerlegt, richtig zusammengesetzt und den Stromkreis geschlossen.'); task($('#ws'),'werkstatt'); }
+
+  /* Zeichnen */
+  function draw(){
+    const fid=document.activeElement&&svg.contains(document.activeElement)?document.activeElement.dataset.part:null;
+    let h=`<defs><pattern id="wsDots" width="6" height="6" patternUnits="userSpaceOnUse"><circle cx="1.6" cy="1.6" r="1.25" class="c-dot"/><circle cx="4.6" cy="4.4" r="1.05" class="c-dot"/></pattern>
+    <pattern id="wsGrid" width="6" height="8" patternUnits="userSpaceOnUse"><path d="M0 0H6M0 0V8" stroke="#000" stroke-opacity=".18" stroke-width="1"/></pattern>
+    <marker id="arE" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="var(--electron-ink)"/></marker></defs>`;
+    const part=(id,inner,hl)=>`<g class="part" data-part="${id}" tabindex="0" role="button" aria-label="${PARTS[id].aria}">${inner}<rect class="hl" ${hl}/></g>`;
+    if(has('gehaeuse')) h+=part('gehaeuse',`<rect x="176" y="140" width="288" height="290" rx="6" class="c-case"/><rect x="170" y="132" width="300" height="12" rx="3" class="c-lid"/>`,'x="166" y="128" width="308" height="306" rx="8"');
+    if(has('elektrolyt')) h+=part('elektrolyt',`<rect id="acidRect" x="180" y="196" width="280" height="230" class="c-acid" style="opacity:${(0.45+0.55*S.q).toFixed(2)}"/>`,'x="182" y="198" width="276" height="226"');
+    ['A','B'].forEach(g=>{const m=S.groups[g]; if(!m) return; let inner=''; const idx=g==='A'?[0,2]:[1,3];
+      idx.forEach(i=>{const x=POS[i]; const tx=g==='A'?x+2:x+10; const ty=g==='A'?180:164; const cl=m==='pb'?'c-pb':'c-pbo2';
+        inner+=`<rect x="${tx}" y="${ty}" width="6" height="${PY-ty}" class="${cl}"/><rect x="${x}" y="${PY}" width="${PW}" height="${PH}" rx="2" class="${cl}"/><rect x="${x}" y="${PY}" width="${PW}" height="${PH}" rx="2" fill="url(#wsGrid)"/><rect class="coat" x="${x}" y="${PY}" width="${PW}" height="${PH}" rx="2" fill="url(#wsDots)" style="opacity:${((1-S.q)*0.95).toFixed(2)}"/>`;});
+      h+=part(m,inner,`x="${POS[idx[0]]-4}" y="${PY-4}" width="${POS[idx[1]]-POS[idx[0]]+PW+8}" height="${PH+8}"`);
+    });
+    if(has('sep')){let inner='';SEPX.forEach(x=>inner+=`<rect x="${x}" y="200" width="6" height="204" class="c-sep"/>`);h+=part('sep',inner,'x="243" y="196" width="154" height="212"');}
+    if(has('verb')) h+=part('verb',`<rect x="206" y="180" width="150" height="8" rx="1.5" class="c-bar"/><rect x="284" y="164" width="150" height="8" rx="1.5" class="c-bar"/>`,'x="202" y="158" width="236" height="34"');
+    if(has('pole')){ let inner='';
+      [['L',213,184],['R',429,168]].forEach(([sl,cx,by])=>{ const isM=(sl==='L')===minusL(); const sx=sl==='L'?cx-30:cx+30;
+        inner+=`<rect x="${cx-4}" y="118" width="8" height="${by-118}" class="c-lid"/><rect x="${cx-14}" y="104" width="28" height="16" rx="3" class="${isM?'c-minus':'c-plus'}"/><circle cx="${sx}" cy="112" r="11" class="${isM?'c-minus':'c-plus'}"/><text x="${sx}" y="117" text-anchor="middle" class="c-signtxt">${isM?'\u2212':'+'}</text>`; });
+      h+=part('pole',inner,'x="168" y="96" width="306" height="32"'); }
+    if(has('kabel')){ const lever=S.sw?'M372 52 L396 52':'M372 52 L393 34';
+      h+=part('kabel',`<path d="M213 104 V52 H300" class="c-wire"/><path d="M340 52 H372" class="c-wire"/><path d="M396 52 H429 V104" class="c-wire"/><path d="${lever}" class="c-wire"/><circle cx="372" cy="52" r="3.5" class="c-lid"/><circle cx="396" cy="52" r="3.5" class="c-lid"/><text x="384" y="76" text-anchor="middle" class="c-txt-m">Schalter</text>`,'x="203" y="28" width="236" height="82"'); }
+    if(has('lampe')) h+=part('lampe',`<circle id="glow" cx="320" cy="52" r="30" class="c-glow" style="opacity:0"/><circle cx="320" cy="52" r="20" class="c-lamp"/><path d="M306 38 L334 66 M334 38 L306 66" class="c-fil"/>`,'x="294" y="24" width="52" height="56"');
+    if(!INTERNAL_ANY()) h+=`<text x="320" y="260" text-anchor="middle" class="c-txt-m">Arbeitsfl\u00e4che leer</text>`;
+    h+=`<g id="fx" aria-hidden="true"></g>`;
+    svg.innerHTML=h;
+    buildFx();
+    if(fid){ const el=svg.querySelector(`[data-part="${fid}"]`); if(el) el.focus({preventScroll:true}); }
+  }
+  const INTERNAL_ANY=()=>['gehaeuse','pb','pbo2','sep','verb','elektrolyt','pole','lampe','kabel'].some(has);
+
+  /* Seitenleiste */
+  function render(){
+    const st=step();
+    if(S.mode==='zerlegen'){ $('#wsPhase').textContent=`Zerlegen \u00b7 Leitfrage ${S.k+1} von ${ZS.length}`; $('#wsQ').textContent=st.q; }
+    else if(S.k<BS.length){ const nParts=BS.filter(b=>b.type==='parts').length;
+      $('#wsPhase').textContent= st.type==='parts'?`Zusammensetzen \u00b7 Leitfrage ${S.k+1} von ${nParts}`:'Stromkreis \u00b7 Beobachten';
+      $('#wsQ').textContent=st.q; }
+    else { $('#wsPhase').textContent='Fertig'; $('#wsQ').textContent='Der Akku liefert Strom. Du kannst weiter beobachten oder mit dem Kapitel fortfahren.'; }
+    // Karte
+    const card=$('#wsCard');
+    if(S.polAsk){ card.hidden=false; card.innerHTML=`<h4>Welcher Anschluss wird der Minuspol?</h4><p class="small">Am Minuspol verlassen beim Entladen Elektronen den Akku. Welches Elektrodenmaterial kann Elektronen <em>abgeben</em>?</p><div class="stack" style="gap:.4rem"><button class="btn" data-pol="pb"><span class="sw" style="background:var(--pb)"></span>Der Anschluss der grauen Bleiplatten (Pb)</button><button class="btn" data-pol="pbo2"><span class="sw" style="background:var(--pbo2)"></span>Der Anschluss der braunen Blei(IV)-oxid-Platten (PbO\u2082)</button></div>`; }
+    else if(S.info){ const p=S.info; card.hidden=false; card.innerHTML=`<h4>${PARTS[p].name}</h4><p class="small">${PARTS[p].txt}</p>`; }
+    else { card.hidden=true; card.innerHTML=''; }
+    // Ablage
+    const trayParts=['gehaeuse','pb','pbo2','sep','verb','elektrolyt','pole','lampe','kabel'].filter(p=>!has(p));
+    $('#wsTrayBox').hidden=S.mode!=='bauen';
+    const can=S.mode==='bauen'&&st&&st.type==='parts'&&!S.polAsk;
+    $('#tray').innerHTML=trayParts.length?trayParts.map(p=>`<button class="btn" data-tray="${p}" ${can?'':'disabled'}><span class="sw" style="background:${PARTS[p].sw}"></span><span class="t">${PARTS[p].name}</span></button>`).join(''):'<p class="small muted" style="grid-column:1/-1">Alle Teile sind eingebaut.</p>';
+    // Quiz
+    const qh=$('#wsQuiz');
+    if(S.mode==='bauen'&&st&&st.type==='quiz'){ if(qh.dataset.q!==st.id){ qh.dataset.q=st.id; qh.hidden=false; mountQuiz(qh,st.id,()=>quizFinished(st.id)); } }
+    else if(!(S.mode==='bauen'&&S.k>=BS.length)) { qh.hidden=true; qh.dataset.q=''; qh.innerHTML=''; }
+    // Steuerung
+    $('#wsSwitch').hidden=!has('kabel'); $('#wsSwitch').textContent=S.sw?'Schalter \u00f6ffnen':'Schalter schlie\u00dfen';
+    $('#wsSwitch').disabled=!(S.mode==='bauen'&&(S.k>=BS.findIndex(b=>b.type==='switch')));
+    $('#wsPause').hidden=!flowing(); $('#wsPause').textContent=S.paused?'Animation fortsetzen':'Animation anhalten';
+    $('#wsMeter').hidden=!(S.mode==='bauen'&&has('kabel')&&S.k>=BS.findIndex(b=>b.type==='switch'));
+    $('#wsLegend').hidden=!(S.sw&&has('kabel'));
+    $('#wsHint').disabled=!(st&&st.hints&&st.hints.length);
+    meter(); draw(); loop();
+  }
+  function meter(){
+    const pct=Math.max(0,Math.round(S.q*100)); $('#meterTxt').textContent=pct+' %'; $('#meterBar').style.width=pct+'%';
+    const ar=$('#acidRect'); if(ar) ar.style.opacity=(0.45+0.55*S.q).toFixed(2);
+    $$('#wsSvg .coat').forEach(c=>c.style.opacity=((1-S.q)*0.95).toFixed(2));
+    const g=$('#glow'); if(g) g.style.opacity=flowing()?(0.25+0.45*Math.min(1,S.q*3)).toFixed(2):0;
+  }
+  /* Teilchen */
+  let fx=null;
+  function ePath(){ let pts=[[213,184],[213,52],[300,52],[340,52],[429,52],[429,168]]; if(!minusL()) pts=pts.slice().reverse(); return pts; }
+  function along(pts,d){ for(let i=0;i<pts.length-1;i++){const [x1,y1]=pts[i],[x2,y2]=pts[i+1];const L=Math.hypot(x2-x1,y2-y1); if(d<=L) return [x1+(x2-x1)*d/L,y1+(y2-y1)*d/L]; d-=L;} return pts[pts.length-1]; }
+  function pathLen(pts){let s=0;for(let i=0;i<pts.length-1;i++)s+=Math.hypot(pts[i+1][0]-pts[i][0],pts[i+1][1]-pts[i][1]);return s;}
+  function buildFx(){
+    const g=$('#fx'); fx=null; if(!g||!flowing()) return;
+    const NS='http://www.w3.org/2000/svg'; const mk=(t,a)=>{const e=document.createElementNS(NS,t);for(const k in a)e.setAttribute(k,a[k]);g.appendChild(e);return e;};
+    const pts=ePath(), L=pathLen(pts), es=[]; for(let i=0;i<14;i++) es.push({d:i*L/14,el:mk('circle',{r:5,class:'c-e'})});
+    const ions=[];
+    for(let k=0;k<3;k++){ const xl=POS[k]+PW+3, xr=POS[k+1]-3; const leftMat=S.groups[k%2===0?'A':'B']; const toPb=leftMat==='pb'?-1:1;
+      for(let j=0;j<6;j++){ const isH=j<4; const dir=isH?-toPb:toPb; const y=215+((j*37+k*53)%180); const x=xl+((j*17+k*11)%(xr-xl));
+        const el=isH?mk('circle',{r:4.2,class:'c-h'}):mk('rect',{width:8,height:8,class:'c-so4'}); ions.push({x,y,dir,xl,xr,isH,el,sp:isH?13:9}); } }
+    fx={pts,L,es,ions};
+    if(reduceMotion){ const a=minusL()?[[232,40],[292,40]]:[[408,40],[348,40]]; mk('path',{d:`M${a[0][0]} ${a[0][1]} L${a[1][0]} ${a[1][1]}`,class:'c-arrow-e','marker-end':'url(#arE)'}); }
+    paintFx();
+  }
+  function paintFx(){ if(!fx) return;
+    fx.es.forEach(e=>{const [x,y]=along(fx.pts,e.d%fx.L);e.el.setAttribute('cx',x.toFixed(1));e.el.setAttribute('cy',y.toFixed(1));});
+    fx.ions.forEach(i=>{ if(i.isH){i.el.setAttribute('cx',i.x.toFixed(1));i.el.setAttribute('cy',i.y);} else {i.el.setAttribute('x',(i.x-4).toFixed(1));i.el.setAttribute('y',i.y-4);i.el.setAttribute('transform',`rotate(45 ${i.x.toFixed(1)} ${i.y})`);} }); }
+  let raf=null,last=0,halted=true;
+  function loop(){
+    if(raf||halted||!flowing()||S.paused) return;
+    last=performance.now();
+    const stepf=now=>{ const dt=Math.min(.05,(now-last)/1000); last=now;
+      if(halted||!flowing()||S.paused){raf=null;return;}
+      S.q=Math.max(0.05,S.q-dt/70);
+      if(fx&&!reduceMotion){ fx.es.forEach(e=>e.d+=dt*55); fx.ions.forEach(i=>{ i.x+=i.dir*i.sp*dt; if(i.dir>0&&i.x>i.xr){i.x=i.xl;i.y=215+Math.random()*180;} if(i.dir<0&&i.x<i.xl){i.x=i.xr;i.y=215+Math.random()*180;} }); paintFx(); }
+      meter(); raf=requestAnimationFrame(stepf); };
+    raf=requestAnimationFrame(stepf);
+  }
+  /* Ereignisse */
+  const act=t=>{const pe=t.closest('[data-part]'); if(pe) clickPart(pe.dataset.part);};
+  svg.addEventListener('click',e=>act(e.target));
+  svg.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); act(e.target); }});
+  $('#tray').addEventListener('click',e=>{const b=e.target.closest('[data-tray]'); if(b) choose(b.dataset.tray);});
+  $('#wsCard').addEventListener('click',e=>{const b=e.target.closest('[data-pol]'); if(b) polarity(b.dataset.pol);});
+  $('#wsHint').addEventListener('click',()=>{ const st=step(); if(!st||!st.hints.length) return; const h=st.hints[Math.min(S.hint,st.hints.length-1)]; S.hint++; fb('hint',(S.hint>1&&st.hints.length>1?'<strong>Konkret:</strong> ':'')+h); });
+  $('#wsSwitch').addEventListener('click',()=>{ S.sw=!S.sw;
+    if(S.sw&&step()&&step().type==='switch'){ nextStep(); fb('ok','Der Stromkreis ist geschlossen: Die Lampe leuchtet. Beobachte die gelben Elektronen im Draht und die Ionen zwischen den Platten.'); }
+    else fb('info',S.sw?'Schalter geschlossen.':'Schalter ge\u00f6ffnet: Der Stromkreis ist unterbrochen. Auch die Ionen h\u00f6ren auf zu wandern.');
+    render(); });
+  $('#wsPause').addEventListener('click',()=>{S.paused=!S.paused; render();});
+  $('#wsReset').addEventListener('click',()=>{ const fin=S.finished; fresh(); S.finished=fin; $('#wsQuiz').dataset.q=''; fb('info','Neu gestartet.'); render(); });
+  render();
+  return {resume(){halted=false;loop();},halt(){halted=true;}};
+})();
+
+/* ================= KAPITEL 2: BESCHRIFTEN ================= */
+const AB_OPTS=['Minuspol','Pluspol','Elektrode aus Blei (Pb)','Elektrode aus Blei(IV)-oxid (PbO\u2082)','Elektrolyt: Schwefels\u00e4ure','Separator','Geh\u00e4use','Bleisulfat (PbSO\u2084)'];
+$('#abLabels').innerHTML=[0,1,2,3,4,5,6].map(i=>`<div class="lab"><span class="num" aria-hidden="true">${i+1}</span><select id="ab${i}" aria-label="Beschriftung f\u00fcr Nummer ${i+1}"><option value="">\u2013 ausw\u00e4hlen \u2013</option>${AB_OPTS.map((o,j)=>`<option value="${j}">${o}</option>`).join('')}</select><span class="mk" id="abm${i}" aria-hidden="true"></span></div>`).join('');
+(function(){
+  const used=hintMachine($('#abHint'),$('#abSol'),$('#abHints'),['Die Pole erkennst du an ihrem Zeichen. Die graue Elektrode ist metallisches Blei, die dunkelbraune Blei(IV)-oxid. In der Werkstatt hast du au\u00dferdem Separatoren und Geh\u00e4use kennengelernt.','Nummer 6 ist eine d\u00fcnne, durchl\u00e4ssige Wand. Bleisulfat ist im geladenen Zustand noch nicht vorhanden.']);
+  let done=false;
+  $('#abCheck').addEventListener('click',()=>{
+    let ok=0,empty=0,pso4=false;
+    for(let i=0;i<7;i++){const s=$('#ab'+i),m=$('#abm'+i); s.classList.remove('is-ok','is-bad'); m.className='mk'; m.textContent='';
+      if(s.value===''){empty++;continue;} if(s.value==='7') pso4=true; if(+s.value===i){ok++;s.classList.add('is-ok');m.classList.add('ok');m.textContent='\u2713';} else {s.classList.add('is-bad');m.classList.add('bad');m.textContent='\u2717';}}
+    const f=$('#abFb');
+    if(ok===7){f.className='fb ok';f.textContent='Alle sieben Beschriftungen stimmen.'; if(!done){done=true;task(f,'ab');}}
+    else{f.className='fb bad';f.textContent=`${ok} von 7 richtig`+(empty?`, ${empty} noch offen`:'')+'. '+(pso4?'Bleisulfat ist im geladenen Zustand noch nicht vorhanden. ':'')+(used()?'':'Ein Hinweis hilft weiter.');}
+  });
+  $('#abSol').addEventListener('click',()=>{ for(let i=0;i<7;i++) $('#ab'+i).value=String(i); $('#abCheck').click(); $('#abSol').disabled=true; });
+  function abState(dis){ $('#abCharged').setAttribute('aria-pressed',String(!dis)); $('#abDis').setAttribute('aria-pressed',String(dis)); $('#abCoat').hidden=!dis; $('#abAcid').style.opacity=dis?.5:1;
+    $('#abStateTxt').innerHTML=dis?'Entladen: Beide Elektroden sind mit einem wei\u00dfen Stoff \u00fcberzogen (Punkte). Die S\u00e4ure ist verd\u00fcnnt (hellere Farbe).':'Geladen: Minuspol aus Blei (grau), Pluspol aus Blei(IV)-oxid (dunkelbraun).'; }
+  $('#abCharged').addEventListener('click',()=>abState(false)); $('#abDis').addEventListener('click',()=>abState(true));
+})();
+
+/* ================= KAPITEL 3 ================= */
+fieldTask('diss',[{id:'dissH',test:v=>parseNum(v)===2,sol:'2'}],{okText:'Richtig: Ein '+F('H2SO4')+' liefert zwei '+F('H^+')+' und ein '+F('SO4^2-')+'.',hints:['Z\u00e4hle die H-Atome in '+F('H2SO4')+'. Pr\u00fcfe auch die Ladung: links 0, rechts muss die Summe ebenfalls 0 sein.']});
+let pred=null;
+$$('[data-pred]').forEach(b=>b.addEventListener('click',()=>{ pred=b.dataset.pred; prog.notes.pred=pred; save(); $$('[data-pred]').forEach(x=>{x.disabled=true; x.setAttribute('aria-pressed',String(x===b));}); b.classList.add('primary'); task(b,'pred'); }));
+(function(){
+  const sv=$('#bkSvg');
+  let seed=7; const rnd=()=>{seed=(seed*16807)%2147483647;return (seed-1)/2147483646;};
+  const H=[],SO=[],Wt=[]; for(let i=0;i<20;i++)H.push([84+rnd()*312,40+rnd()*150]); for(let i=0;i<10;i++)SO.push([84+rnd()*312,40+rnd()*150]); for(let i=0;i<8;i++)Wt.push([90+rnd()*300,45+rnd()*140]);
+  let reached=false;
+  function render(u){
+    let h=`<rect x="10" y="20" width="460" height="190" rx="6" class="c-case"/><rect x="14" y="30" width="452" height="176" class="c-acid" style="opacity:${(1-u*.12).toFixed(2)}"/><rect x="22" y="36" width="44" height="164" rx="2" class="c-pb"/><rect x="414" y="36" width="44" height="164" rx="2" class="c-pbo2"/>`;
+    for(let i=0;i<2*u;i++){ const y=44+i*20; h+=`<rect x="56" y="${y}" width="16" height="14" rx="2" class="c-dot" stroke="var(--muted)"/><rect x="408" y="${y}" width="16" height="14" rx="2" class="c-dot" stroke="var(--muted)"/>`; }
+    h+=`<text x="44" y="16" text-anchor="middle" class="c-txt">${svgChem('Pb',12)} (\u2212)</text><text x="436" y="16" text-anchor="middle" class="c-txt">${svgChem('PbO2',12)} (+)</text>`;
+    const nH=20-4*u,nS=10-2*u,nW=2*u;
+    H.slice(0,nH).forEach(([x,y])=>h+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" class="c-h"/>`);
+    SO.slice(0,nS).forEach(([x,y])=>h+=`<rect x="${(x-5).toFixed(1)}" y="${(y-5).toFixed(1)}" width="10" height="10" class="c-so4" transform="rotate(45 ${x.toFixed(1)} ${y.toFixed(1)})"/>`);
+    Wt.slice(0,nW).forEach(([x,y])=>h+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><circle r="6" fill="var(--plus)"/><circle cx="-6" cy="5" r="3.5" fill="var(--surface)" stroke="var(--muted)"/><circle cx="6" cy="5" r="3.5" fill="var(--surface)" stroke="var(--muted)"/></g>`);
+    h+=`<text x="240" y="226" text-anchor="middle" class="c-txt-m">Modell, nicht ma\u00dfst\u00e4blich \u00b7 L\u00f6sungsmittel Wasser nicht gezeichnet</text>`;
+    sv.innerHTML=h;
+    $('#bkCounts').innerHTML=[[nH,'H\u207a-Ionen'],[nS,'SO\u2084\u00b2\u207b-Ionen'],[nW,'neu gebildetes H\u2082O'],[2*u,'Belag-Teilchen je Elektrode']].map(([n,l])=>`<div class="count"><b>${n}</b><span>${l}</span></div>`).join('');
+    $('#bkVal').textContent=u===0?'Geladen: Die S\u00e4ure ist am konzentriertesten.':`Bisher sind ${4*u} H\u207a und ${2*u} SO\u2084\u00b2\u207b verschwunden und ${2*u} H\u2082O entstanden.`;
+    $('#bkRange').setAttribute('aria-valuetext',['geladen','ein Viertel entladen','zur H\u00e4lfte entladen','drei Viertel entladen','entladen'][u]);
+    if(u===4&&!reached){ reached=true; const f=$('#predFb'); const okp=pred==='sinkt';
+      f.className='fb '+(okp?'ok':'info'); f.textContent=okp?'Deine Vorhersage stimmt: Die S\u00e4urekonzentration sinkt.':'Vergleiche mit deiner Vorhersage: Die Zahl der S\u00e4ure-Ionen nimmt ab, und es entsteht Wasser. Die Konzentration sinkt also.'; task(sv,'slider'); }
+  }
+  $('#bkRange').addEventListener('input',e=>render(+e.target.value));
+  render(0);
+})();
+
+/* ================= KAPITEL 4 ================= */
+const oxParse=v=>{ v=String(v).trim().toUpperCase().replace(/\s/g,'').replace('\u2212','-'); const R={'0':0,'I':1,'II':2,'III':3,'IV':4,'V':5,'VI':6}; const m=v.match(/^([+-]?)(\d+|[IV]+)$/); if(!m) return NaN; const n=/\d/.test(m[2])?+m[2]:R[m[2]]; return m[1]==='-'?-n:n; };
+fieldTask('ox',[{id:'ox1',test:v=>oxParse(v)===0,sol:'0',msg:'Elemente haben die Oxidationszahl 0.'},{id:'ox2',test:v=>oxParse(v)===4&&!/^-/.test(v.trim()),sol:'+IV',msg:'In PbO\u2082: Sauerstoff hat \u2212II.'},{id:'ox3',test:v=>oxParse(v)===2&&!/^-/.test(v.trim()),sol:'+II',msg:'In PbSO\u2084: Das Sulfat-Ion tr\u00e4gt insgesamt \u22122.'}],
+  {okText:'Richtig: 0, +IV und +II.',hints:['Ein Element hat die Oxidationszahl 0. Sauerstoff hat in Verbindungen meist \u2212II. Die Summe aller Oxidationszahlen ergibt die Ladung des Teilchens.','In '+F('PbSO4')+' steckt das Sulfat-Ion '+F('SO4^2-')+'. Damit das Teilchen neutral ist, muss Blei +II haben.']});
+const SORT=[[F('Pb')+' \u2192 '+F('PbSO4'),'A'],['Reduktion','K'],['Elektronen werden abgegeben','A'],[F('PbO2')+' \u2192 '+F('PbSO4'),'K'],['Oxidationszahl von Blei: +IV \u2192 +II','K'],['Minuspol (beim Entladen)','A'],['Wasser entsteht','K'],['Elektronen werden aufgenommen','K']];
+(function(){
+  const val={};
+  $('#sortList').innerHTML=SORT.map(([t],i)=>`<div class="sortrow" id="sr${i}"><span id="srl${i}">${t}</span><div class="seg" role="group" aria-labelledby="srl${i}"><button class="a" data-s="${i}" data-v="A" aria-pressed="false">Anode</button><button class="k" data-s="${i}" data-v="K" aria-pressed="false">Kathode</button></div><span class="mk" id="srm${i}" aria-hidden="true"></span></div>`).join('');
+  $('#sortList').addEventListener('click',e=>{const b=e.target.closest('[data-s]'); if(!b) return; const i=b.dataset.s; val[i]=b.dataset.v; $$(`[data-s="${i}"]`).forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===b.dataset.v))); $('#sr'+i).classList.remove('is-ok','is-bad'); $('#srm'+i).textContent='';});
+  const used=hintMachine($('#sortHint'),$('#sortSol'),$('#sortHints'),['An der Anode wird oxidiert: Elektronen werden abgegeben, die Oxidationszahl steigt. Bei welchem Stoff ist das der Fall?']);
+  let done=false;
+  $('#sortCheck').addEventListener('click',()=>{ let ok=0,open=0; SORT.forEach(([,k],i)=>{const r=$('#sr'+i),m=$('#srm'+i); r.classList.remove('is-ok','is-bad'); m.className='mk'; m.textContent='';
+    if(!val[i]){open++;return;} if(val[i]===k){ok++;r.classList.add('is-ok');m.classList.add('ok');m.textContent='\u2713';}else{r.classList.add('is-bad');m.classList.add('bad');m.textContent='\u2717';}});
+    const f=$('#sortFb'); if(ok===SORT.length){f.className='fb ok';f.textContent='Alles richtig zugeordnet.'; if(!done){done=true;task(f,'sort');}} else {f.className='fb bad';f.textContent=`${ok} von ${SORT.length} richtig`+(open?`, ${open} noch offen`:'')+'.'+(used()?'':' Ein Hinweis hilft weiter.');}});
+  $('#sortSol').addEventListener('click',()=>{ SORT.forEach(([,k],i)=>{val[i]=k; $$(`[data-s="${i}"]`).forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.v===k)));}); $('#sortCheck').click(); $('#sortSol').disabled=true; });
+})();
+fieldTask('an',[{id:'cA',test:v=>parseNum(v)===2,sol:'2'}],{okText:'Richtig: Blei geht von 0 auf +II und gibt dabei 2 Elektronen ab.',hints:['Die \u00c4nderung der Oxidationszahl gibt an, wie viele Elektronen abgegeben werden: von 0 auf +II.']});
+fieldTask('ka',[{id:'cB',test:v=>parseNum(v)===4,sol:'4',msg:'Pr\u00fcfe die Wasserstoffbilanz.'},{id:'cC',test:v=>parseNum(v)===2,sol:'2',msg:'Pr\u00fcfe die Elektronenzahl \u00fcber die Oxidationszahl.'},{id:'cD',test:v=>parseNum(v)===2,sol:'2',msg:'Pr\u00fcfe die Sauerstoffbilanz.'}],
+  {okText:'Beide Seiten stimmen: Atome und Ladungen sind ausgeglichen.',hints:['Elektronen: Blei geht von +IV auf +II.','Sauerstoff: Die 2 O-Atome aus '+F('PbO2')+' stecken rechts nicht im '+F('PbSO4')+' (dessen O stammt aus dem Sulfat). Sie werden zu Wasser.','Wasserstoff: Wie viele H-Atome stecken in deinen Wassermolek\u00fclen? So viele '+F('H^+')+' brauchst du links. Kontrolle der Ladung: links und rechts muss dieselbe Gesamtladung stehen.']});
+
+/* ================= KAPITEL 5: GLEICHUNGSEDITOR ================= */
+const SUPMAP={'\u2070':'0','\u00b9':'1','\u00b2':'2','\u00b3':'3','\u2074':'4','\u2075':'5','\u2076':'6','\u2077':'7','\u2078':'8','\u2079':'9','\u207a':'+','\u207b':'-'};
+const SUBMAP={'\u2080':'0','\u2081':'1','\u2082':'2','\u2083':'3','\u2084':'4','\u2085':'5','\u2086':'6','\u2087':'7','\u2088':'8','\u2089':'9'};
+function normEq(s){
+  s=s.replace(/[\u2080-\u2089]/g,c=>SUBMAP[c]).replace(/[\u2070-\u2079\u207a\u207b\u00b9\u00b2\u00b3]+/g,m=>'^'+[...m].map(c=>SUPMAP[c]).join(''));
+  s=s.replace(/[\u2212\u2013\u2014]/g,'-').replace(/\u27f6|\u2192|\u21d2|-+>|=+>|\u21cc/g,' -> ').replace(/\s=\s/g,' -> ');
+  return s;
+}
+function parseSide(str){
+  const out=[]; let i=0; str=str.trim(); const n=str.length;
+  const skip=()=>{while(i<n&&str[i]===' ')i++;};
+  while(i<n){
+    skip(); if(i>=n) break;
+    if(str[i]==='+'){i++;continue;}
+    let coef=''; while(i<n&&/\d/.test(str[i])) coef+=str[i++]; skip();
+    let f=''; while(i<n&&/[A-Za-z0-9()]/.test(str[i])) f+=str[i++];
+    if(!f) return {err:`Unerwartetes Zeichen \u201e${str[i]}\u201c.`};
+    let ch=0; let csrc='';
+    if(str[i]==='^'){ i++; let d=''; while(i<n&&/\d/.test(str[i])) d+=str[i++]; const sg=str[i]; if(sg!=='+'&&sg!=='-') return {err:`Nach \u201e^\u201c fehlt ein Vorzeichen bei ${f}.`}; i++; ch=(sg==='+'?1:-1)*(d?+d:1); csrc='^'+(d||'')+sg; }
+    else if(i<n&&(str[i]==='+'||str[i]==='-')){
+      const nx=str[i+1];
+      if(str[i]==='-'||nx===undefined||nx===' '||nx==='+'){ const sg=str[i]; i++; let mag=1;
+        // \u201eSO42-\u201c: letzte Ziffer als Ladungsbetrag, wenn die Formel mit zwei Ziffern endet
+        const m2=f.match(/^(.*[A-Za-z)]\d)(\d)$/); if(m2){f=m2[1];mag=+m2[2];}
+        ch=(sg==='+'?1:-1)*mag; csrc='^'+(mag>1?mag:'')+sg; }
+    } else if(str[i]===' '){ const j=i; skip(); if(i<n&&/\d/.test(str[i])){ let d=''; let k=i; while(k<n&&/\d/.test(str[k])) d+=str[k++]; if(str[k]==='+'||str[k]==='-'){ const after=str[k+1]; if(str[k]==='-'||after===undefined||after===' '){ ch=(str[k]==='+'?1:-1)*(+d); csrc='^'+d+str[k]; i=k+1; } else i=j; } else i=j; } else i=j; }
+    out.push({coef:coef?+coef:1,f,ch,csrc});
+  }
+  return {list:out};
+}
+function atoms(f){ const c={}; if(f==='e') return c; const re=/([A-Z][a-z]?)(\d*)/g; let m; while((m=re.exec(f))) c[m[1]]=(c[m[1]]||0)+(m[2]?+m[2]:1); return c; }
+const KNOWN=['Pb','PbO2','PbSO4','H2O','H2SO4','e','H','SO4','HSO4','H3O','O2','H2','SO2','PbO'];
+function parseEq(raw){
+  const s=normEq(raw); const parts=s.split('->');
+  if(parts.length!==2) return {err:parts.length<2?'Es fehlt ein Reaktionspfeil (->).':'Verwende nur einen Reaktionspfeil.',s};
+  const L=parseSide(parts[0]),R=parseSide(parts[1]);
+  if(L.err||R.err) return {err:L.err||R.err,s};
+  if(!L.list.length||!R.list.length) return {err:'Auf beiden Seiten des Pfeils muss etwas stehen.',s};
+  return {L:L.list,R:R.list,s};
+}
+const keyOf=t=>t.f+'|'+t.ch;
+const nice=t=>chem((t.f==='e'?'e':t.f)+(t.ch?'^'+(Math.abs(t.ch)>1?Math.abs(t.ch):'')+(t.ch>0?'+':'-'):''));
+function eqHtml(p){ const side=l=>l.map(t=>(t.coef>1?`<span class="coef">${t.coef}</span>`:'')+nice(t)).join(' <span class="op">+</span> '); return `<span class="fx">${side(p.L)} <span class="arr">\u2192</span> ${side(p.R)}</span>`; }
+function sumSide(l){ const m={}; l.forEach(t=>{m[keyOf(t)]=(m[keyOf(t)]||0)+t.coef;}); return m; }
+function balance(l){ const a={},q={v:0}; l.forEach(t=>{ const at=atoms(t.f); for(const k in at) a[k]=(a[k]||0)+at[k]*t.coef; q.v+=t.ch*t.coef; }); return {a,q:q.v}; }
+const EXP={
+  ion:{L:{'Pb|0':1,'PbO2|0':1,'H|1':4,'SO4|-2':2},R:{'PbSO4|0':2,'H2O|0':2},
+    hints:['Schreibe alle linken Seiten beider Teilgleichungen zusammen links vom Pfeil, alle rechten Seiten rechts davon.','Auf beiden Seiten stehen 2 '+F('e^-')+': Streiche sie. Fasse dann '+F('SO4^2-')+' + '+F('SO4^2-')+' zu 2 '+F('SO4^2-')+' und '+F('PbSO4')+' + '+F('PbSO4')+' zu 2 '+F('PbSO4')+' zusammen.'],
+    sol:`<ol style="margin:0;padding-left:1.2rem;display:grid;gap:.35rem"><li>Addieren: <span class="f">Pb + SO4^2- + PbO2 + 4H^+ + SO4^2- + 2e^- -> PbSO4 + 2e^- + PbSO4 + 2H2O</span></li><li>2 e<sup>\u2212</sup> stehen auf beiden Seiten und werden gek\u00fcrzt.</li><li>Gleiche Teilchen zusammenfassen: <span class="f">Pb + PbO2 + 4H^+ + 2SO4^2- -> 2PbSO4 + 2H2O</span></li></ol>`,
+    solText:'Pb + PbO2 + 4H^+ + 2SO4^2- -> 2PbSO4 + 2H2O'},
+  stoff:{L:{'Pb|0':1,'PbO2|0':1,'H2SO4|0':2},R:{'PbSO4|0':2,'H2O|0':2},
+    hints:['4 '+F('H^+')+' und 2 '+F('SO4^2-')+' ergeben zusammen wie viele Molek\u00fcle '+F('H2SO4')+'?'],
+    sol:`<p>4 <span class="f">H^+</span> + 2 <span class="f">SO4^2-</span> \u2259 2 <span class="f">H2SO4</span>, also: <span class="f">Pb + PbO2 + 2H2SO4 -> 2PbSO4 + 2H2O</span></p>`,
+    solText:'Pb + PbO2 + 2H2SO4 -> 2PbSO4 + 2H2O'}
+};
+function same(a,b){ const ka=Object.keys(a),kb=Object.keys(b); return ka.length===kb.length&&ka.every(k=>a[k]===b[k]); }
+function judge(p,exp,mode){
+  const sl=sumSide(p.L), sr=sumSide(p.R);
+  const unknown=[...p.L,...p.R].find(t=>!KNOWN.includes(t.f));
+  if(unknown) return {cls:'bad',t:`\u201e${esc(unknown.f)}\u201c kommt in dieser Reaktion nicht vor. Pr\u00fcfe die Schreibweise, z. B. PbSO4, H2O oder SO4^2-.`};
+  if(mode==='stoff'&&[...p.L,...p.R].some(t=>t.ch!==0)) return {cls:'bad',t:'In einer Stoffgleichung stehen keine Ionen. Fasse '+F('H^+')+' und '+F('SO4^2-')+' zu '+F('H2SO4')+' zusammen.'};
+  if(same(sl,exp.R)&&same(sr,exp.L)) return {cls:'bad',t:'Edukte und Produkte sind vertauscht. Das w\u00e4re die Ladereaktion. Beim Entladen reagieren Pb und PbO\u2082.'};
+  const bl=balance(p.L), br=balance(p.R); const els=[...new Set([...Object.keys(bl.a),...Object.keys(br.a)])];
+  const off=els.filter(e=>(bl.a[e]||0)!==(br.a[e]||0));
+  const msgs=[];
+  if(off.length) msgs.push('Die Atombilanz stimmt nicht: '+off.map(e=>`${e} links ${bl.a[e]||0}, rechts ${br.a[e]||0}`).join('; ')+'.');
+  if(bl.q!==br.q) msgs.push(`Die Ladungsbilanz stimmt nicht: links ${bl.q>0?'+':''}${bl.q}, rechts ${br.q>0?'+':''}${br.q}.`);
+  const both=Object.keys(sl).filter(k=>sr[k]);
+  if(Object.keys(sl).some(k=>k.startsWith('e|'))||Object.keys(sr).some(k=>k.startsWith('e|'))) msgs.push('In der Gesamtreaktion d\u00fcrfen keine Elektronen mehr stehen: Abgegebene und aufgenommene Elektronen k\u00fcrzen sich.');
+  else if(both.length) msgs.push('K\u00fcrze Teilchen, die auf beiden Seiten stehen.');
+  if(msgs.length) return {cls:'bad',t:msgs.join(' ')};
+  const dupl=[p.L,p.R].some(l=>new Set(l.map(keyOf)).size!==l.length);
+  if(same(sl,exp.L)&&same(sr,exp.R)){
+    if(dupl) return {cls:'bad',t:'Fast! Die Bilanz stimmt, aber fasse gleiche Teilchen zusammen (z. B. '+F('PbSO4')+' + '+F('PbSO4')+' = 2 '+F('PbSO4')+').'};
+    return {cls:'ok',t:'Richtig! Atome und Ladungen sind ausgeglichen, Elektronen gek\u00fcrzt und gleiche Teilchen zusammengefasst.',ok:true};
+  }
+  const k=Object.keys(exp.L)[0]; const r=(sl[k]||0)/exp.L[k];
+  if(r>1&&Number.isInteger(r)&&same(Object.fromEntries(Object.entries(sl).map(([a,b])=>[a,b/r])),exp.L)) return {cls:'bad',t:'Ausgeglichen, aber nicht mit den kleinstm\u00f6glichen ganzen Zahlen. Teile alle Koeffizienten durch '+r+'.'};
+  return {cls:'bad',t:'Deine Gleichung ist ausgeglichen, enth\u00e4lt aber nicht die richtigen Teilchen. Vergleiche mit den beiden Teilgleichungen.'};
+}
+$$('.eqb').forEach(box=>{
+  const mode=box.dataset.eq, exp=EXP[mode], inp=$('input',box), prev=$('.prev',box), fb=$('.fb',box), sol=$('[data-a="sol"]',box);
+  const used=hintMachine($('[data-a="hint"]',box),sol,$('.hints',box),exp.hints);
+  let done=false;
+  const upd=()=>{ const v=inp.value.trim(); if(!v){prev.innerHTML='';return;} const p=parseEq(v); prev.innerHTML=p.err?`<span class="small muted">${esc(p.err)}</span>`:eqHtml(p); };
+  inp.addEventListener('input',upd);
+  inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); $('[data-a="check"]',box).click(); }});
+  $$('[data-ins]',box).forEach(b=>b.addEventListener('click',()=>{ const s=inp.selectionStart??inp.value.length, e=inp.selectionEnd??s; inp.value=inp.value.slice(0,s)+b.dataset.ins+inp.value.slice(e); const p=s+b.dataset.ins.length; inp.focus(); inp.setSelectionRange(p,p); upd(); }));
+  $('[data-a="check"]',box).addEventListener('click',()=>{
+    const v=inp.value.trim(); inp.classList.remove('is-ok','is-bad');
+    if(!v){fb.className='fb info';fb.textContent='Schreibe zuerst deine Gleichung in das Feld.';return;}
+    const p=parseEq(v); if(p.err){fb.className='fb bad';fb.textContent=p.err;inp.classList.add('is-bad');return;}
+    const r=judge(p,exp,mode); fb.className='fb '+r.cls; fb.innerHTML=r.t+(r.ok||used()?'':' Ein Hinweis hilft weiter.'); inp.classList.add(r.ok?'is-ok':'is-bad');
+    if(r.ok){ prog.notes['eq_'+mode]=v; save(); if(!done){done=true;task(box,'eq');} }
+  });
+  sol.addEventListener('click',()=>{ $('.solbox',box).innerHTML=`<div class="reveal sol"><span class="lbl">L\u00f6sung</span>${exp.sol}</div>`; renderFormulas($('.solbox',box)); inp.value=exp.solText; upd(); sol.disabled=true; fb.className='fb info'; fb.textContent='L\u00f6sung eingetragen. Vollziehe jeden Schritt nach.'; if(!done){done=true;task(box,'eq');} });
+});
+// Echo der Einstiegsvermutung
+(function(){ const s=$('#g0echo').closest('.step'); s._onShow=()=>{ $('#g0echo').textContent=prog.notes.g0||'(keine Vermutung gespeichert)'; }; })();
+
+/* ================= KAPITEL 6: POTENTIALSKALA ================= */
+const ladder=(function(){
+  const sv=$('#ldSvg'); let lvl=0; const Y=E=>320-(E+0.6)*(280/2.6);
+  function render(){
+    let h=`<defs><marker id="ldA" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--fg)"/></marker></defs><line x1="70" y1="${Y(-0.6)}" x2="70" y2="${Y(2.0)-6}" class="c-axis"/>`;
+    for(let e=-0.5;e<=2.0001;e+=0.5){const y=Y(e); h+=`<line x1="64" y1="${y}" x2="300" y2="${y}" class="c-grid"/><text x="58" y="${y+4}" text-anchor="end" class="c-txt-m">${(e>0?'+':e<0?'\u2212':'')+Math.abs(e).toFixed(1).replace('.',',')}</text>`;}
+    h+=`<text x="70" y="${Y(2.0)-12}" text-anchor="middle" class="c-txt">E\u00b0 in V</text><line x1="70" y1="${Y(0)}" x2="300" y2="${Y(0)}" stroke="var(--muted)" stroke-dasharray="4 3"/><text x="304" y="${Y(0)+4}" class="c-txt-m">0 V (Bezug)</text>`;
+    const yk=Y(1.69), ya=Y(-0.36);
+    h+=`<line x1="70" y1="${yk}" x2="230" y2="${yk}" stroke="${lvl>=1?'var(--plus)':'var(--fg)'}" stroke-width="4"/><text x="236" y="${yk-2}" class="c-txt">${svgChem('PbO2',12)}/${svgChem('PbSO4',12)}</text><text x="236" y="${yk+14}" class="c-txt-m">+1,69 V${lvl>=1?' \u00b7 Kathode (+)':''}</text>`;
+    h+=`<line x1="70" y1="${ya}" x2="230" y2="${ya}" stroke="${lvl>=1?'var(--minus)':'var(--fg)'}" stroke-width="4"/><text x="236" y="${ya-2}" class="c-txt">${svgChem('PbSO4',12)}/${svgChem('Pb',12)}</text><text x="236" y="${ya+14}" class="c-txt-m">\u22120,36 V${lvl>=1?' \u00b7 Anode (\u2212)':''}</text>`;
+    if(lvl>=2) h+=`<line x1="150" y1="${ya-4}" x2="150" y2="${yk+6}" stroke="var(--fg)" stroke-width="2" marker-end="url(#ldA)"/><rect x="96" y="${(yk+ya)/2-13}" width="108" height="24" rx="5" fill="var(--surface)" stroke="var(--fg)"/><text x="150" y="${(yk+ya)/2+4}" text-anchor="middle" class="c-txt" style="font-weight:700">U\u00b0 = 2,05 V</text>`;
+    else h+=`<text x="150" y="${(yk+ya)/2+4}" text-anchor="middle" class="c-txt-m">Abstand = ?</text>`;
+    sv.innerHTML=h;
+  }
+  render(); return {show(n){lvl=Math.max(lvl,n);render();}};
+})();
+
+/* ================= KAPITEL 7: ZUSAMMENFASSUNG ================= */
+const SUM=[
+  {q:'Wie ist der Bleiakku im geladenen Zustand schematisch aufgebaut?',a:'Minuspol: Elektrode aus Blei ('+F('Pb')+'). Pluspol: Elektrode aus Blei(IV)-oxid ('+F('PbO2')+'). Beide tauchen in Schwefels\u00e4ure; Separatoren trennen die Platten, Verbinder f\u00fchren zu den Polen, ein Geh\u00e4use umschlie\u00dft alles. Beim Entladen \u00fcberzieht '+F('PbSO4')+' beide Elektroden.'},
+  {q:'Welcher Elektrolyt wird verwendet?',a:'W\u00e4ssrige Schwefels\u00e4ure, geladen etwa 32 %ig. Beim Entladen sinkt die Konzentration, weil '+F('H^+')+' und '+F('SO4^2-')+' verbraucht werden und Wasser entsteht.'},
+  {q:'Welche Entladereaktionen finden an Anode und Kathode statt?',a:'<span class="tag minus"><span class="sign">\u2212</span>Anode, Oxidation</span><br>'+F('Pb + SO4^2- -> PbSO4 + 2e^-')+'<br><span class="tag plus"><span class="sign">+</span>Kathode, Reduktion</span><br>'+F('PbO2 + 4H^+ + SO4^2- + 2e^- -> PbSO4 + 2H2O')},
+  {q:'Wie lautet die Gesamtreaktion beim Entladen?',a:'Ionisch: '+F('Pb + PbO2 + 4H^+ + 2SO4^2- -> 2PbSO4 + 2H2O')+'<br>Stoffgleichung: '+F('Pb + PbO2 + 2H2SO4 -> 2PbSO4 + 2H2O')},
+  {q:'Wie l\u00e4sst sich die Standardzellspannung berechnen?',a:'U\u00b0 = E\u00b0(Kathode) \u2212 E\u00b0(Anode) = 1,69 V \u2212 (\u22120,36 V) = 2,05 V. Beide Werte sind Reduktionspotentiale; an der Anode l\u00e4uft die Oxidation, daher wird ihr Potential subtrahiert.'}
+];
+$('#sumSteps').innerHTML=SUM.map((s,i)=>`<div class="step" data-need="1" ${i?'hidden':''}><span class="sn">${i+1}</span><div class="sb"><div class="panel sumq">
+  <p class="eyebrow">Leitfrage ${i+1}</p><h3>${s.q}</h3>
+  <label for="sum${i}" class="small">Deine Antwort in Stichworten:</label><textarea id="sum${i}" placeholder="Aus dem Ged\u00e4chtnis \u2026"></textarea>
+  <div class="row"><button class="btn primary" data-sum="${i}" disabled>Mit Musterantwort vergleichen</button></div>
+  <div class="reveal sol" id="sumA${i}" hidden><span class="lbl">Musterantwort</span>${s.a}</div></div></div></div>`).join('')
+  +`<div class="step" data-need="1" hidden><span class="sn">\u2713</span><div class="sb"><p>Du hast alle Leitfragen beantwortet. Im letzten Kapitel pr\u00fcfst du dein Wissen; danach kannst du die PDF-Zusammenfassung herunterladen.</p><div class="row"><button class="btn primary" data-go>Kapitel abschlie\u00dfen</button></div></div></div>`;
+SUM.forEach((s,i)=>{ const ta=$('#sum'+i), b=$(`[data-sum="${i}"]`); if(prog.notes['s'+i]) ta.value=prog.notes['s'+i];
+  const upd=()=>{b.disabled=ta.value.trim().length<5;}; ta.addEventListener('input',()=>{upd(); prog.notes['s'+i]=ta.value.trim(); save();}); upd();
+  b.addEventListener('click',()=>{ prog.notes['s'+i]=ta.value.trim(); save(); $('#sumA'+i).hidden=false; b.disabled=true; b.textContent='\u2713 Verglichen'; ta.readOnly=true; task(b,'sum'); }); });
+
+/* ================= KAPITEL 8: PDF ================= */
+let dl=null; (async()=>{ try{ if(window.claude&&claude.use) dl=await claude.use('downloads'); }catch(e){ dl=null; } })();
+function loadJsPDF(){ return new Promise((res,rej)=>{ if(window.jspdf&&window.jspdf.jsPDF) return res(window.jspdf.jsPDF); const s=document.createElement('script'); s.src='https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'; s.onload=()=>window.jspdf?res(window.jspdf.jsPDF):rej(new Error('jsPDF fehlt')); s.onerror=()=>rej(new Error('Laden fehlgeschlagen')); document.head.appendChild(s); }); }
+const latin=s=>String(s||'').replace(/[\u2080-\u2089]/g,c=>SUBMAP[c]).replace(/[\u2070-\u2079\u207a\u207b]/g,c=>SUPMAP[c]).replace(/[\u2212\u2013\u2014]/g,'-').replace(/\u2192|\u27f6/g,'->').replace(/\u2248/g,'ca.').replace(/[\u201e\u201c\u201d]/g,'"').replace(/[\u2018\u2019]/g,"'").replace(/\u2026/g,'...').replace(/\u2259/g,'entspricht').replace(/[^\n\x20-\x7E\xA0-\xFF]/g,'?');
+function buildPdf(J){
+  const doc=new J({unit:'mm',format:'a4'}); const X=18, MAXW=174, PT=0.3528; let y=20;
+  const ensure=h=>{ if(y+h>282){ doc.addPage(); y=20; } };
+  const font=(st,sz,col)=>{doc.setFont('helvetica',st);doc.setFontSize(sz);doc.setTextColor(...(col||[23,32,43]));};
+  function chemW(src,sz){ let w=0; chemSegs(src).forEach(s=>{ if(s.k==='a'){w+=7;return;} doc.setFontSize(s.k==='b'||s.k==='p'?sz*.7:sz); w+=doc.getTextWidth(latin(s.t)); }); doc.setFontSize(sz); return w; }
+  function chemDraw(src,x,yy,sz){ chemSegs(src).forEach(s=>{
+      if(s.k==='a'){ doc.setDrawColor(23,32,43); doc.setLineWidth(.3); const ym=yy-sz*PT*.3; doc.line(x+1,ym,x+5.4,ym); doc.triangle(x+5.9,ym,x+4.6,ym-.8,x+4.6,ym+.8,'F'); x+=7; return; }
+      const small=s.k==='b'||s.k==='p'; doc.setFontSize(small?sz*.7:sz); const dy=s.k==='b'?sz*PT*.28:s.k==='p'?-sz*PT*.4:0; const t=latin(s.t); doc.text(t,x,yy+dy); x+=doc.getTextWidth(t); });
+    doc.setFontSize(sz); return x; }
+  // Absatz mit {Formel}-Markierungen
+  function para(text,sz,lh,col,st){ font(st||'normal',sz,col); const toks=[]; text.replace(/\{([^}]+)\}([^\s{]*)|(\S+)/g,(m,f,suf,w)=>{toks.push(f?{f,suf:latin(suf||'')}:{w:latin(w)});}); const sp=doc.getTextWidth(' ');
+    let line=[],lw=0; const flush=()=>{ ensure(lh); let x=X; line.forEach(t=>{ if(t.f){ x=chemDraw(t.f,x,y,sz); if(t.suf){doc.text(t.suf,x,y); x+=doc.getTextWidth(t.suf);} x+=sp; } else { doc.text(t.w,x,y); x+=doc.getTextWidth(t.w)+sp; } }); y+=lh; line=[]; lw=0; };
+    toks.forEach(t=>{ const w=t.f?chemW(t.f,sz)+(t.suf?doc.getTextWidth(t.suf):0):doc.getTextWidth(t.w); if(lw+w>MAXW&&line.length) flush(); line.push(t); lw+=w+sp; }); if(line.length) flush(); }
+  function eqLine(label,src,col){ ensure(12); font('bold',9.5,col); doc.text(latin(label),X,y); y+=5.2; font('normal',12.5); chemDraw(src,X+3,y,12.5); y+=8; }
+  function head(n,t){ ensure(16); y+=3; doc.setFillColor(29,40,54); doc.roundedRect(X,y-4.6,7,6.2,1.2,1.2,'F'); font('bold',10,[255,255,255]); doc.text(String(n),X+3.5,y-.2,{align:'center'}); font('bold',12.5); doc.text(latin(t),X+10,y); y+=7; }
+  // Kopf
+  font('bold',20); doc.text('Der Bleiakkumulator',X,y); y+=7; font('normal',11,[82,96,114]); doc.text('Zusammenfassung zu den f\u00fcnf Leitfragen',X,y); y+=6;
+  const name=$('#pdfName').value.trim(); const d=new Date(); font('normal',10,[82,96,114]);
+  doc.text(latin((name?'Name: '+name+'   \u00b7   ':'')+'Datum: '+d.toLocaleDateString('de-DE')),X,y); y+=4; doc.setDrawColor(211,218,227); doc.setLineWidth(.3); doc.line(X,y,X+MAXW,y); y+=7;
+  // Schema
+  const sx=X+4, sy=y; doc.setFillColor(234,238,243); doc.setDrawColor(58,69,84); doc.setLineWidth(.6); doc.roundedRect(sx,sy+8,62,40,1.5,1.5,'FD');
+  doc.setFillColor(169,216,236); doc.rect(sx+1,sy+14,60,33,'F'); doc.setFillColor(139,150,164); doc.rect(sx+10,sy+12,8,32,'F'); doc.setFillColor(91,55,38); doc.rect(sx+44,sy+12,8,32,'F');
+  doc.setDrawColor(82,96,114); doc.setLineDashPattern([1,1],0); doc.line(sx+31,sy+12,sx+31,sy+46); doc.setLineDashPattern([],0);
+  doc.setFillColor(58,69,84); doc.rect(sx+13,sy+3,2,9,'F'); doc.rect(sx+47,sy+3,2,9,'F');
+  doc.setFillColor(29,87,201); doc.rect(sx+10,sy,8,4,'F'); doc.setFillColor(184,45,38); doc.rect(sx+44,sy,8,4,'F');
+  font('bold',11,[29,87,201]); doc.text('-',sx+5,sy+3.6); font('bold',11,[184,45,38]); doc.text('+',sx+55,sy+3.6);
+  const lx=sx+72; let ly=sy+4; const lab=(c,t)=>{ doc.setFillColor(...c); doc.rect(lx,ly-3,4,4,'F'); font('normal',10); doc.text(latin(t),lx+6,ly); ly+=6.5; };
+  lab([29,87,201],'Minuspol: Elektrode aus Blei (Pb)'); lab([184,45,38],'Pluspol: Elektrode aus Blei(IV)-oxid (PbO2)'); lab([169,216,236],'Elektrolyt: Schwefels\u00e4ure, geladen ca. 32 %'); lab([241,236,223],'Separator (gestrichelt): verhindert Kurzschluss'); lab([234,238,243],'Geh\u00e4use; Verbinder f\u00fchren zu den Polen');
+  y=sy+54;
+  head(1,'Aufbau im geladenen Zustand'); para('Minuspol aus Blei {Pb}, Pluspol aus Blei(IV)-oxid {PbO2}, beide in Schwefels\u00e4ure. Separatoren trennen die Platten, Verbinder f\u00fchren zu den Polen. Beim Entladen werden beide Elektroden mit Bleisulfat {PbSO4} \u00fcberzogen.',10.5,5.4);
+  head(2,'Elektrolyt'); para('W\u00e4ssrige Schwefels\u00e4ure {H2SO4(aq)}, im geladenen Zustand ca. 32 %. Vereinfacht liegt sie als {H^+} und {SO4^2-} vor. Beim Entladen sinkt die Konzentration: Ionen werden verbraucht, Wasser entsteht. Standardpotentiale gelten dagegen f\u00fcr Standardbedingungen (25 \u00b0C, 1013 hPa, 1 mol/L).',10.5,5.4);
+  head(3,'Entladereaktionen an Anode und Kathode'); eqLine('Anode (Minuspol), Oxidation:','Pb + SO4^2- -> PbSO4 + 2e^-',[29,87,201]); eqLine('Kathode (Pluspol), Reduktion:','PbO2 + 4H^+ + SO4^2- + 2e^- -> PbSO4 + 2H2O',[184,45,38]);
+  head(4,'Gesamtreaktion beim Entladen'); eqLine('Ionengleichung:','Pb + PbO2 + 4H^+ + 2SO4^2- -> 2PbSO4 + 2H2O'); eqLine('Stoffgleichung:','Pb + PbO2 + 2H2SO4 -> 2PbSO4 + 2H2O'); para('Die Elektronen k\u00fcrzen sich heraus, gleiche Teilchen werden zusammengefasst.',10,5,[82,96,114]);
+  head(5,'Standardzellspannung'); font('normal',12); ensure(8); doc.text(latin('U\u00b0 = E\u00b0(Kathode) \u2212 E\u00b0(Anode) = 1,69 V \u2212 (\u22120,36 V) = 2,05 V'),X+3,y); y+=7;
+  para('Beide Werte sind Standard-Reduktionspotentiale. An der Anode l\u00e4uft die Oxidation ab, also die Umkehrung; deshalb wird ihr Potential subtrahiert. Sechs Zellen in Reihe ergeben ca. 12,3 V.',10.5,5.4);
+  // Eigene Notizen
+  const N=prog.notes; const own=[0,1,2,3,4].filter(i=>N['s'+i]);
+  if(N.g0||own.length){ y+=4; ensure(14); font('bold',13); doc.text('Meine eigenen Antworten',X,y); y+=7;
+    if(N.g0){ para('Vermutung zu Beginn:',10,5,[82,96,114],'bold'); para(N.g0,10.5,5.2); y+=1; }
+    own.forEach(i=>{ para('Leitfrage '+(i+1)+': '+SUM[i].q,10,5,[82,96,114],'bold'); para(N['s'+i],10.5,5.2); y+=1; }); }
+  const ok=testIds.filter(i=>testState[i]==='ok').length, sol=testIds.filter(i=>testState[i]==='sol').length;
+  y+=3; ensure(10); font('bold',11); doc.text(latin(`Selbsttest: ${ok} von 7 ohne L\u00f6sungshilfe richtig`+(sol?`, ${sol} mit L\u00f6sung`:'')),X,y);
+  const pages=doc.getNumberOfPages(); for(let p=1;p<=pages;p++){ doc.setPage(p); font('normal',8.5,[120,130,145]); doc.text(latin('Bleiakku-Lernwerkstatt \u00b7 vereinfachte Modelle \u00b7 Seite '+p+' von '+pages),X,290); }
+  return doc;
+}
+$('#pdfBtn').addEventListener('click',async()=>{
+  const f=$('#pdfFb'), b=$('#pdfBtn'); f.className='fb info'; f.textContent='PDF wird erstellt \u2026'; b.disabled=true;
+  let blob;
+  try{ const J=await loadJsPDF(); blob=buildPdf(J).output('blob'); }
+  catch(e){ f.className='fb bad'; f.textContent='Die PDF konnte nicht erstellt werden. Pr\u00fcfe die Internetverbindung und versuche es erneut.'; b.disabled=false; return; }
+  const name=($('#pdfName').value.trim().replace(/[^\w\u00e4\u00f6\u00fc\u00c4\u00d6\u00dc\u00df-]+/g,'_')||'').slice(0,40); const fn='Bleiakku_Zusammenfassung'+(name?'_'+name:'')+'.pdf';
+  try{
+    if(dl){ await dl.save({filename:fn,data:blob}); f.className='fb ok'; f.textContent='Die PDF wurde gespeichert.'; }
+    else { const u=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=u; a.download=fn; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(u),4000); f.className='fb ok'; f.textContent='Der Download wurde gestartet.'; }
+  }catch(e){ const c=e&&e.code; f.className='fb '+(c==='declined'?'info':'bad'); f.textContent=c==='declined'?'Download abgebrochen. Du kannst es jederzeit erneut versuchen.':c==='rate_limited'?'Bitte einen Moment warten und dann erneut versuchen.':c==='host_unavailable'?'In dieser App k\u00f6nnen keine Dateien gespeichert werden. \u00d6ffne die Seite im Browser oder am Computer.':'Der Download ist hier nicht m\u00f6glich.'; }
+  b.disabled=false;
+});
+
+(function(){ const s=$('#pdfBtn').closest('.step'); s._onShow=()=>{ updateScore(); chapterDone(8); }; })();
+
+/* ================= START ================= */
+updateScore();
+renderFormulas(document);
+views.forEach(v=>{ if(prog.done.includes(+v.dataset.i)) revealAll(v); updateStepBar(v); });
+$('#teacherBtn').addEventListener('click',()=>{ prog.max=CH.length-1; save(); views.forEach(v=>revealAll(v)); renderNav(); updateChapNav(); $('#resetFb').className='fb info'; $('#resetFb').textContent='Alle Kapitel und Schritte sind freigeschaltet.'; });
+let resetArm=false;
+$('#resetBtn').addEventListener('click',()=>{ const f=$('#resetFb'); if(!resetArm){ resetArm=true; $('#resetBtn').textContent='Wirklich zur\u00fccksetzen? Erneut klicken'; f.className='fb bad'; f.textContent='Dabei gehen dein Fortschritt und deine Notizen verloren.'; return; } prog={max:0,done:[],notes:{}}; save(); location.hash='einstieg'; location.reload(); });
+const start=CH.findIndex(c=>'#'+c.id===location.hash);
+show(start>=0?start:prog.max,false);
+})();
+</script>
